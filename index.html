@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LifeOS — Personal Productivity</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#008554",
+            "on-error-container": "#93000a",
+            "error-container": "#ffdad6",
+            "surface": "#f8f9fb",
+            "background": "#f8f9fb",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#c3c0ff",
+            "tertiary-fixed": "#80fab9",
+            "on-primary-container": "#fefaff",
+            "on-secondary-container": "#646468",
+            "surface-bright": "#f8f9fb",
+            "inverse-surface": "#2e3132",
+            "secondary-container": "#e3e2e6",
+            "surface-container-low": "#f2f4f6",
+            "outline": "#777587",
+            "on-primary-fixed": "#0f0069",
+            "outline-variant": "#c7c4d8",
+            "primary-fixed": "#e2dfff",
+            "on-secondary-fixed-variant": "#46474a",
+            "secondary-fixed-dim": "#c7c6ca",
+            "surface-container": "#edeef0",
+            "on-tertiary-fixed": "#002111",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#321ed2",
+            "inverse-primary": "#c3c0ff",
+            "on-surface": "#191c1e",
+            "on-secondary-fixed": "#1a1b1e",
+            "surface-container-high": "#e7e8ea",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#e3e2e6",
+            "on-secondary": "#ffffff",
+            "surface-variant": "#e1e2e4",
+            "inverse-on-surface": "#f0f1f3",
+            "tertiary-fixed-dim": "#62dd9e",
+            "on-primary": "#ffffff",
+            "primary-container": "#635bff",
+            "surface-tint": "#4c42e9",
+            "on-background": "#191c1e",
+            "surface-container-highest": "#e1e2e4",
+            "on-error": "#ffffff",
+            "surface-dim": "#d9dadc",
+            "on-tertiary-container": "#f2fff3",
+            "secondary": "#5e5e62",
+            "primary": "#493ee5",
+            "tertiary": "#006942",
+            "on-tertiary-fixed-variant": "#005232",
+            "on-surface-variant": "#464555"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "fontFamily": {
+            "sans": ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ambient-card {
+      box-shadow: 0 1px 3px rgba(32, 33, 36, 0.04), 0 4px 12px rgba(32, 33, 36, 0.03);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+    .ambient-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(73, 62, 229, 0.08), 0 2px 6px rgba(32, 33, 36, 0.04);
+    }
+    .dark .ambient-card {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .dark .ambient-card:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(99, 91, 255, 0.12);
+    }
+
+    /* Atmospheric Background Gradients */
+    .atmospheric-bg {
+      background-color: #f8f9fb;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(99, 91, 255, 0.08) 0px, transparent 48%),
+        radial-gradient(at 88% 15%, rgba(0, 133, 84, 0.06) 0px, transparent 45%),
+        radial-gradient(at 50% 95%, rgba(99, 91, 255, 0.04) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+    .dark .atmospheric-bg {
+      background-color: #191c1e;
+      background-image:
+        radial-gradient(at 15% 10%, rgba(99, 91, 255, 0.16) 0px, transparent 45%),
+        radial-gradient(at 85% 20%, rgba(0, 133, 84, 0.12) 0px, transparent 45%),
+        radial-gradient(at 50% 95%, rgba(73, 62, 229, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Entrance & Tab-Switching Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .view-section:not(.hidden) {
+      animation: fadeInUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-in-up,
+      .view-section:not(.hidden) {
+        animation: none !important;
+      }
+      .ambient-card,
+      .ambient-card:hover {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+<script>
+    (function() {
+      const savedTheme = localStorage.getItem('lifeos-theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+<body class="atmospheric-bg text-on-surface dark:text-inverse-on-surface min-h-screen transition-colors duration-200">
+<!-- ==================== 1. AUTH SCREEN (LOGIN / CREATE ACCOUNT) ==================== -->
+<div class="min-h-screen flex items-center justify-center p-4" id="auth-screen">
+<div class="w-full max-w-md bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-8 ambient-card animate-fade-in-up">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-lg shadow-sm">L</div>
+<div>
+<h1 class="text-xl font-bold tracking-tight">LifeOS</h1>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant">Personal Productivity &amp; Finance</p>
+</div>
+</div>
+<!-- Auth Mode Tabs -->
+<div class="grid grid-cols-2 gap-1 p-1 bg-surface-container-low dark:bg-on-surface/40 rounded-xl mb-6">
+<button class="py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-inverse-surface shadow-sm transition-all" id="tab-signin" onclick="setAuthMode('signin')">Sign In</button>
+<button class="py-2 rounded-lg text-sm font-medium text-on-surface-variant dark:text-surface-variant transition-all" id="tab-signup" onclick="setAuthMode('signup')">Create Account</button>
+</div>
+<form class="space-y-4" id="auth-form" onsubmit="handleAuthSubmit(event)">
+<div class="hidden" id="auth-name-wrap">
+<label class="block text-xs font-medium text-on-surface-variant dark:text-surface-variant mb-1">Full Name</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="auth-name" placeholder="e.g., Alex Morgan" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-medium text-on-surface-variant dark:text-surface-variant mb-1">Email Address</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="auth-email" placeholder="you@example.com" required="" type="email"/>
+</div>
+<div>
+<label class="block text-xs font-medium text-on-surface-variant dark:text-surface-variant mb-1" id="auth-password-label">Password</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="auth-password" minlength="4" placeholder="••••••••" required="" type="password"/>
+</div>
+<p class="hidden text-xs text-error font-medium" id="auth-error"></p>
+<button class="w-full h-11 rounded-xl bg-primary-container text-on-primary-container font-medium text-sm hover:opacity-95 active:scale-[0.99] transition-all" id="auth-submit-btn" type="submit">Sign In</button>
+</form>
+<p class="mt-5 text-xs text-center text-on-surface-variant dark:text-surface-variant" id="auth-hint">
+        New to LifeOS? Switch to <button class="text-primary dark:text-inverse-primary font-medium hover:underline" onclick="setAuthMode('signup')" type="button">Create Account</button> for a fresh workspace.
+      </p>
+</div>
+</div>
+<!-- ==================== 2. DESKTOP APP SHELL ==================== -->
+<div class="hidden min-h-screen flex" id="app-shell">
+<!-- Mobile Sidebar Backdrop -->
+<div class="fixed inset-0 bg-on-surface/40 z-40 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<!-- Fixed Left Sidebar (w-64) -->
+<aside class="fixed inset-y-0 left-0 z-50 w-64 bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border-r border-outline-variant/60 dark:border-outline/30 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200" id="sidebar">
+<div>
+<!-- Brand -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant/40 dark:border-outline/20">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm">L</div>
+<span class="text-lg font-bold tracking-tight">LifeOS</span>
+</div>
+<button class="lg:hidden p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low" onclick="toggleMobileSidebar(false)">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Nav Links -->
+<nav class="p-3 space-y-1">
+<button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all" data-nav="overview" onclick="switchView('overview')">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</button>
+<button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all" data-nav="tasks" onclick="switchView('tasks')">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>Tasks</span>
+</button>
+<button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all" data-nav="habits" onclick="switchView('habits')">
+<span class="material-symbols-outlined text-[20px]">trending_up</span>
+<span>Habits</span>
+</button>
+<button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all" data-nav="finance" onclick="switchView('finance')">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+<span>Finance</span>
+</button>
+<button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all" data-nav="notes" onclick="switchView('notes')">
+<span class="material-symbols-outlined text-[20px]">sticky_note_2</span>
+<span>Quick Notes</span>
+</button>
+<button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all" data-nav="reports" onclick="switchView('reports')">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Monthly Reports</span>
+</button>
+<button class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all" data-nav="settings" onclick="switchView('settings')">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</button>
+</nav>
+</div>
+<!-- Sidebar Footer: User & Logout -->
+<div class="p-3 border-t border-outline-variant/40 dark:border-outline/20 space-y-2">
+<div class="cursor-pointer flex items-center gap-3 p-2 rounded-xl hover:bg-surface-container-low dark:hover:bg-on-surface/30 transition-all" onclick="switchView('settings')">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-xs font-semibold shrink-0" id="sidebar-avatar">AM</div>
+<div class="min-w-0 flex-1">
+<p class="text-sm font-medium truncate" id="sidebar-user-name">Alex Morgan</p>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant truncate" id="sidebar-user-email">alex@lifeos.app</p>
+</div>
+</div>
+<button class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-error hover:bg-error-container/40 dark:hover:bg-error/20 transition-all" onclick="logout()">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Log Out</span>
+</button>
+</div>
+</aside>
+<!-- Main Area (offset by w-64 on lg) -->
+<div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+<!-- Top Header Bar -->
+<header class="sticky top-0 z-30 h-16 bg-surface-container-lowest/85 dark:bg-inverse-surface/85 backdrop-blur-md border-b border-outline-variant/50 dark:border-outline/30 px-4 lg:px-8 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button class="lg:hidden p-2 -ml-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low" onclick="toggleMobileSidebar(true)">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h2 class="text-base font-semibold" id="topbar-title">Overview</h2>
+</div>
+<div class="flex items-center gap-3">
+<span class="hidden sm:inline-block text-xs font-medium tabular-nums text-primary dark:text-inverse-primary bg-primary-fixed/60 dark:bg-primary-container/20 px-2.5 py-1 rounded-lg" id="live-clock">09:41 AM</span>
+<button aria-label="Toggle Dark Mode" class="w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-on-surface/30 transition-all" onclick="toggleDarkMode()">
+<span class="material-symbols-outlined text-[20px]" id="topbar-theme-icon">dark_mode</span>
+</button>
+<button class="flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary-container text-on-primary-container text-xs font-medium hover:opacity-95 active:scale-95 transition-all" onclick="openQuickAddModal()">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span class="hidden sm:inline">Quick Add</span>
+</button>
+<button class="flex items-center gap-2 pl-2 border-l border-outline-variant/40 dark:border-outline/20" onclick="switchView('settings')">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-xs font-semibold" id="topbar-avatar">AM</div>
+</button>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 space-y-6">
+<!-- ==================== VIEW: OVERVIEW ==================== -->
+<section class="view-section space-y-6" id="view-overview">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+<div>
+<p class="text-xs font-medium text-on-surface-variant dark:text-surface-variant" id="greeting-subtitle">Thursday, May 15</p>
+<h1 class="text-2xl font-bold tracking-tight mt-0.5" id="greeting-title">Good Morning, Alex</h1>
+</div>
+</div>
+<!-- Multi-Column Dashboard Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+<!-- Today's Tasks Card with SVG Progress Ring -->
+<div class="cursor-pointer bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card hover:border-primary-container/50" onclick="switchView('tasks')">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary text-[20px]">check_circle</span>
+<h2 class="text-base font-semibold">Today's Tasks</h2>
+</div>
+<div class="relative w-11 h-11 flex items-center justify-center">
+<svg class="w-11 h-11 -rotate-90" viewbox="0 0 40 40">
+<circle class="text-surface-container-low dark:text-on-surface/40" cx="20" cy="20" fill="none" r="16" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-primary-container transition-all duration-500" cx="20" cy="20" fill="none" id="ov-task-ring" r="16" stroke="currentColor" stroke-dasharray="100.5" stroke-dashoffset="100.5" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<span class="absolute text-[10px] font-bold text-primary dark:text-inverse-primary tabular-nums" id="ov-task-pct">0%</span>
+</div>
+</div>
+<div class="w-full h-1.5 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden mb-4">
+<div class="h-full bg-primary-container rounded-full transition-all duration-300" id="ov-task-bar" style="width: 0%"></div>
+</div>
+<div class="grid grid-cols-3 gap-2 text-center">
+<div class="bg-surface-container-low dark:bg-on-surface/30 rounded-xl py-2.5 px-2">
+<p class="text-[11px] text-on-surface-variant dark:text-surface-variant">Total</p>
+<p class="text-lg font-semibold tabular-nums" id="ov-task-total">0</p>
+</div>
+<div class="bg-tertiary-fixed/30 dark:bg-tertiary/20 rounded-xl py-2.5 px-2">
+<p class="text-[11px] text-tertiary dark:text-tertiary-fixed">Completed</p>
+<p class="text-lg font-semibold text-tertiary dark:text-tertiary-fixed tabular-nums" id="ov-task-done">0</p>
+</div>
+<div class="bg-surface-container-low dark:bg-on-surface/30 rounded-xl py-2.5 px-2">
+<p class="text-[11px] text-on-surface-variant dark:text-surface-variant">Pending</p>
+<p class="text-lg font-semibold tabular-nums" id="ov-task-pending">0</p>
+</div>
+</div>
+</div>
+<!-- Habits Today Card with SVG Progress Ring -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary dark:text-tertiary-fixed text-[20px]">trending_up</span>
+<h2 class="text-base font-semibold">Habits Today</h2>
+</div>
+<div class="flex items-center gap-2.5">
+<div class="relative w-10 h-10 flex items-center justify-center">
+<svg class="w-10 h-10 -rotate-90" viewbox="0 0 40 40">
+<circle class="text-surface-container-low dark:text-on-surface/40" cx="20" cy="20" fill="none" r="15" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-tertiary-container transition-all duration-500" cx="20" cy="20" fill="none" id="ov-hab-ring" r="15" stroke="currentColor" stroke-dasharray="94.2" stroke-dashoffset="94.2" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<span class="absolute text-[10px] font-bold text-tertiary dark:text-tertiary-fixed tabular-nums" id="ov-hab-ring-pct">0%</span>
+</div>
+<button class="text-xs font-medium text-primary dark:text-inverse-primary hover:underline" onclick="switchView('habits')">View all</button>
+</div>
+</div>
+<div class="space-y-2.5">
+<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container dark:hover:bg-on-surface/40 transition-all" onclick="toggleHabit('exercise')">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px]" id="ov-hab-ex-icon">radio_button_unchecked</span>
+<span class="text-sm font-medium">Exercise</span>
+</div>
+<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full" id="ov-hab-ex-badge">Pending</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container dark:hover:bg-on-surface/40 transition-all" onclick="toggleHabit('personal')">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px]" id="ov-hab-pw-icon">radio_button_unchecked</span>
+<span class="text-sm font-medium">Personal Work</span>
+</div>
+<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full" id="ov-hab-pw-badge">Pending</span>
+</button>
+</div>
+</div>
+<!-- Total Invested Summary Card (Simplified) -->
+<div class="cursor-pointer bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card hover:border-primary-container/50 flex flex-col justify-between" onclick="switchView('finance')">
+<div>
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary text-[20px]">account_balance_wallet</span>
+<h2 class="text-base font-semibold">Total Invested</h2>
+</div>
+<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-primary-fixed/60 dark:bg-primary-container/30 text-on-primary-fixed dark:text-inverse-primary tabular-nums" id="ov-fin-entries">0 funds</span>
+</div>
+<p class="text-3xl font-bold tabular-nums mt-2" id="ov-fin-invested">₹0</p>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant mt-1">Across all tracked platforms</p>
+</div>
+<div class="mt-4 pt-3 border-t border-outline-variant/40 dark:border-outline/20">
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant dark:text-surface-variant mb-1.5">
+<span>Platform Distribution</span>
+<span class="text-primary dark:text-inverse-primary font-medium">Manage →</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden flex" id="ov-fin-mini-bar"></div>
+</div>
+</div>
+</div>
+<!-- Second Row: Recent Notes & Monthly Progress -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary text-[20px]">sticky_note_2</span>
+<h2 class="text-base font-semibold">Recent Notes</h2>
+</div>
+<button class="text-xs font-medium text-primary dark:text-inverse-primary hover:underline" onclick="switchView('notes')">All notes</button>
+</div>
+<div class="space-y-2.5" id="ov-recent-notes"></div>
+</div>
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-base font-semibold">Monthly Progress</h2>
+<button class="text-xs font-medium text-primary dark:text-inverse-primary hover:underline" onclick="switchView('reports')">Full Report</button>
+</div>
+<div class="space-y-3.5">
+<div>
+<div class="flex justify-between text-xs font-medium mb-1">
+<span>Task Completion</span>
+<span class="tabular-nums text-primary dark:text-inverse-primary" id="ov-prog-task">0%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-300" id="ov-prog-task-bar" style="width: 0%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs font-medium mb-1">
+<span>Personal Work Habit</span>
+<span class="tabular-nums text-tertiary dark:text-tertiary-fixed" id="ov-prog-pw">0%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full transition-all duration-300" id="ov-prog-pw-bar" style="width: 0%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs font-medium mb-1">
+<span>Exercise Habit</span>
+<span class="tabular-nums text-tertiary dark:text-tertiary-fixed" id="ov-prog-ex">0%</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full transition-all duration-300" id="ov-prog-ex-bar" style="width: 0%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ==================== VIEW: TASKS ==================== -->
+<section class="view-section hidden space-y-5" id="view-tasks">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<h1 class="text-2xl font-bold tracking-tight">Tasks</h1>
+<button class="flex items-center gap-1.5 bg-primary-container text-on-primary-container text-sm font-medium px-4 py-2.5 rounded-xl hover:opacity-95 active:scale-95 transition-all self-start sm:self-auto" onclick="openTaskModal()">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add Task</span>
+</button>
+</div>
+<!-- Visual Task Completion & Priority Breakdown Bars -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-4 ambient-card">
+<div class="flex items-center justify-between text-xs font-medium mb-2">
+<span class="text-on-surface-variant dark:text-surface-variant">Overall Completion</span>
+<span class="font-semibold text-primary dark:text-inverse-primary tabular-nums" id="tasks-progress-label">0% (0/0)</span>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-300" id="tasks-progress-bar" style="width: 0%"></div>
+</div>
+</div>
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-4 ambient-card">
+<div class="flex items-center justify-between text-xs font-medium mb-2">
+<span class="text-on-surface-variant dark:text-surface-variant">Priority Breakdown</span>
+<div class="flex items-center gap-3 text-[11px] tabular-nums">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-error"></span>High: <strong id="prio-high-count">0</strong></span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary-container"></span>Med: <strong id="prio-med-count">0</strong></span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span>Low: <strong id="prio-low-count">0</strong></span>
+</div>
+</div>
+<div class="w-full h-2.5 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden flex" id="tasks-priority-bar"></div>
+</div>
+</div>
+<div class="flex flex-col md:flex-row gap-3 md:items-center justify-between">
+<div class="relative flex-1 max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-10 pl-10 pr-4 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-xl text-sm focus:outline-none focus:border-primary-container" id="task-search" oninput="renderTasks()" placeholder="Search tasks..." type="text"/>
+</div>
+<div class="flex gap-2 overflow-x-auto no-scrollbar" id="task-filters">
+<button class="task-filter-pill px-3.5 h-8 rounded-full text-xs font-medium bg-primary-container text-on-primary-container whitespace-nowrap" data-filter="All" onclick="setTaskFilter('All')">All</button>
+<button class="task-filter-pill px-3.5 h-8 rounded-full text-xs font-medium bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 text-on-surface-variant whitespace-nowrap" data-filter="Overdue" onclick="setTaskFilter('Overdue')">Overdue</button>
+<button class="task-filter-pill px-3.5 h-8 rounded-full text-xs font-medium bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 text-on-surface-variant whitespace-nowrap" data-filter="High" onclick="setTaskFilter('High')">High</button>
+<button class="task-filter-pill px-3.5 h-8 rounded-full text-xs font-medium bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 text-on-surface-variant whitespace-nowrap" data-filter="Medium" onclick="setTaskFilter('Medium')">Medium</button>
+<button class="task-filter-pill px-3.5 h-8 rounded-full text-xs font-medium bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 text-on-surface-variant whitespace-nowrap" data-filter="Low" onclick="setTaskFilter('Low')">Low</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+<div class="space-y-2.5">
+<h2 class="text-xs font-semibold text-on-surface-variant dark:text-surface-variant uppercase tracking-wider">Active Tasks (<span id="active-task-count">0</span>)</h2>
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl divide-y divide-outline-variant/40 dark:divide-outline/20 ambient-card overflow-hidden" id="active-tasks-list"></div>
+</div>
+<div class="space-y-2.5">
+<h2 class="text-xs font-semibold text-on-surface-variant dark:text-surface-variant uppercase tracking-wider">Completed (<span id="completed-task-count">0</span>)</h2>
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl divide-y divide-outline-variant/40 dark:divide-outline/20 ambient-card overflow-hidden" id="completed-tasks-list"></div>
+</div>
+</div>
+</section>
+<!-- ==================== VIEW: HABITS ==================== -->
+<section class="view-section hidden space-y-5" id="view-habits">
+<div class="flex items-center justify-between">
+<h1 class="text-2xl font-bold tracking-tight">Habit Tracker</h1>
+<div class="flex items-center gap-1.5 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-xl px-3 py-1.5 text-xs font-medium">
+<span class="material-symbols-outlined text-[18px] text-primary dark:text-inverse-primary">calendar_month</span>
+<span>Current Month</span>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<button class="text-left p-4 rounded-2xl border border-outline-variant/60 dark:border-outline/30 bg-surface-container-lowest/95 dark:bg-inverse-surface/95 ambient-card hover:border-primary-container/50 transition-all" onclick="toggleHabit('exercise')">
+<div class="flex items-center justify-between mb-2">
+<span class="material-symbols-outlined text-tertiary dark:text-tertiary-fixed">fitness_center</span>
+<span class="material-symbols-outlined" id="hab-ex-status">radio_button_unchecked</span>
+</div>
+<p class="text-sm font-semibold">Exercise</p>
+<p class="text-xs text-on-surface-variant mt-0.5" id="hab-ex-sub">Tap to complete</p>
+</button>
+<button class="text-left p-4 rounded-2xl border border-outline-variant/60 dark:border-outline/30 bg-surface-container-lowest/95 dark:bg-inverse-surface/95 ambient-card hover:border-primary-container/50 transition-all" onclick="toggleHabit('personal')">
+<div class="flex items-center justify-between mb-2">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary">laptop_mac</span>
+<span class="material-symbols-outlined" id="hab-pw-status">radio_button_unchecked</span>
+</div>
+<p class="text-sm font-semibold">Personal Work</p>
+<p class="text-xs text-on-surface-variant mt-0.5" id="hab-pw-sub">Tap to complete</p>
+</button>
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-4 ambient-card">
+<p class="text-xs text-on-surface-variant dark:text-surface-variant">Exercise Rate</p>
+<p class="text-2xl font-bold text-tertiary dark:text-tertiary-fixed tabular-nums mt-1" id="hab-ex-rate">0%</p>
+</div>
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-4 ambient-card">
+<p class="text-xs text-on-surface-variant dark:text-surface-variant">Personal Work Rate</p>
+<p class="text-2xl font-bold text-primary dark:text-inverse-primary tabular-nums mt-1" id="hab-pw-rate">0%</p>
+</div>
+</div>
+<!-- 7-Day Consistency Bar Chart -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-base font-semibold">7-Day Consistency</h2>
+<span class="text-xs text-on-surface-variant dark:text-surface-variant">Daily completion %</span>
+</div>
+<div class="grid grid-cols-7 gap-3 items-end h-28 pt-2" id="habit-7day-chart"></div>
+</div>
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-base font-semibold">31-Day Activity Heatmap</h2>
+<div class="flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-surface-variant">
+<span>Less</span>
+<span class="w-3 h-3 rounded-sm bg-surface-container-high dark:bg-on-surface/50"></span>
+<span class="w-3 h-3 rounded-sm bg-tertiary-fixed-dim"></span>
+<span class="w-3 h-3 rounded-sm bg-tertiary-container"></span>
+<span>More</span>
+</div>
+</div>
+<div class="grid grid-cols-7 sm:grid-cols-10 md:grid-cols-16 gap-2" id="habit-heatmap"></div>
+</div>
+</section>
+<!-- ==================== VIEW: FINANCE & INVESTMENTS ==================== -->
+<section class="view-section hidden space-y-5" id="view-finance">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<h1 class="text-2xl font-bold tracking-tight">Finance &amp; Investments</h1>
+<button class="flex items-center gap-1.5 bg-primary-container text-on-primary-container text-sm font-medium px-4 py-2.5 rounded-xl hover:opacity-95 active:scale-95 transition-all self-start sm:self-auto" onclick="openFinanceModal()">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add Investment</span>
+</button>
+</div>
+<!-- Simplified Portfolio Summary Cards (Only Total Invested & Total Entries/Funds) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<p class="text-xs text-on-surface-variant dark:text-surface-variant">Total Invested</p>
+<p class="text-3xl font-bold tabular-nums mt-1 text-primary dark:text-inverse-primary" id="fin-total-invested">₹0</p>
+</div>
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<p class="text-xs text-on-surface-variant dark:text-surface-variant">Total Entries / Funds</p>
+<p class="text-3xl font-bold tabular-nums mt-1" id="fin-total-entries">0</p>
+</div>
+</div>
+<!-- SVG Donut Chart: Investment Distribution by App/Platform -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-base font-semibold">Investment Distribution by App / Platform</h2>
+<span class="text-xs text-on-surface-variant dark:text-surface-variant">Live breakdown</span>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-6" id="finance-chart-container">
+<div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+<svg class="w-36 h-36 -rotate-90" id="finance-donut-svg" viewbox="0 0 100 100"></svg>
+<div class="absolute text-center">
+<p class="text-[10px] text-on-surface-variant dark:text-surface-variant">Total</p>
+<p class="text-xs font-bold tabular-nums" id="finance-donut-total">₹0</p>
+</div>
+</div>
+<div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="finance-chart-legend"></div>
+</div>
+</div>
+<!-- Holdings / Entries List with Manual Edit & Delete -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl divide-y divide-outline-variant/40 dark:divide-outline/20 ambient-card overflow-hidden" id="finance-holdings"></div>
+</section>
+<!-- ==================== VIEW: QUICK NOTES ==================== -->
+<section class="view-section hidden space-y-5" id="view-notes">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<h1 class="text-2xl font-bold tracking-tight">Quick Notes</h1>
+<button class="flex items-center gap-1.5 bg-primary-container text-on-primary-container text-sm font-medium px-4 py-2.5 rounded-xl hover:opacity-95 active:scale-95 transition-all self-start sm:self-auto" onclick="openNoteModal()">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>New Note</span>
+</button>
+</div>
+<div class="relative max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-10 pl-10 pr-4 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-xl text-sm focus:outline-none focus:border-primary-container" id="note-search" oninput="renderNotes()" placeholder="Search notes..." type="text"/>
+</div>
+<div class="space-y-3">
+<h2 class="text-xs font-semibold text-on-surface-variant dark:text-surface-variant uppercase tracking-wider">Pinned</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="pinned-notes-grid"></div>
+</div>
+<div class="space-y-3">
+<h2 class="text-xs font-semibold text-on-surface-variant dark:text-surface-variant uppercase tracking-wider">All Notes</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="recent-notes-grid"></div>
+</div>
+</section>
+<!-- ==================== VIEW: MONTHLY REPORTS ==================== -->
+<section class="view-section hidden space-y-5" id="view-reports">
+<div class="flex items-center justify-between">
+<h1 class="text-2xl font-bold tracking-tight">Monthly Reports</h1>
+<button class="flex items-center gap-1.5 bg-primary-container text-on-primary-container text-sm font-medium px-4 py-2 rounded-xl hover:opacity-95 transition-all" onclick="exportAllData()">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export JSON</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+<!-- Task Completion Rate with SVG Ring -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card flex items-center justify-between">
+<div class="space-y-1">
+<h2 class="text-sm font-semibold">Task Completion</h2>
+<p class="text-2xl font-bold text-primary dark:text-inverse-primary tabular-nums" id="rep-task-pct">0%</p>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant" id="rep-task-sub">0 of 0 tasks completed</p>
+</div>
+<svg class="w-16 h-16 -rotate-90 shrink-0" viewbox="0 0 40 40">
+<circle class="text-surface-container-low dark:text-on-surface/40" cx="20" cy="20" fill="none" r="16" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-primary-container transition-all duration-500" cx="20" cy="20" fill="none" id="rep-task-ring" r="16" stroke="currentColor" stroke-dasharray="100.5" stroke-dashoffset="100.5" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+</div>
+<!-- Habit Consistency with SVG Ring -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card flex items-center justify-between">
+<div class="space-y-1">
+<h2 class="text-sm font-semibold">Habit Consistency</h2>
+<p class="text-2xl font-bold text-tertiary dark:text-tertiary-fixed tabular-nums" id="rep-habit-pct">0%</p>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant">Daily habit completion</p>
+</div>
+<svg class="w-16 h-16 -rotate-90 shrink-0" viewbox="0 0 40 40">
+<circle class="text-surface-container-low dark:text-on-surface/40" cx="20" cy="20" fill="none" r="16" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-tertiary-container transition-all duration-500" cx="20" cy="20" fill="none" id="rep-habit-ring" r="16" stroke="currentColor" stroke-dasharray="100.5" stroke-dashoffset="100.5" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+</div>
+<!-- Total Invested Card -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card space-y-2">
+<h2 class="text-sm font-semibold">Total Invested</h2>
+<p class="text-2xl font-bold tabular-nums text-primary dark:text-inverse-primary" id="rep-fin-val">₹0</p>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant tabular-nums" id="rep-fin-entries">0 funds tracked</p>
+</div>
+</div>
+<!-- Monthly Investment Contributions Bar Chart -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-base font-semibold">Monthly Investment Contributions</h2>
+<span class="text-xs text-on-surface-variant dark:text-surface-variant">By entry month</span>
+</div>
+<div class="flex items-end gap-4 h-36 pt-4 overflow-x-auto no-scrollbar" id="rep-fin-bars"></div>
+</div>
+</section>
+<!-- ==================== VIEW: SETTINGS ==================== -->
+<section class="view-section hidden space-y-6 max-w-3xl" id="view-settings">
+<h1 class="text-2xl font-bold tracking-tight">Settings</h1>
+<!-- Editable Profile -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-base font-semibold">Profile</h2>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-tertiary-fixed/50 dark:bg-tertiary/30 text-tertiary dark:text-tertiary-fixed font-medium">Synced</span>
+</div>
+<form class="grid grid-cols-1 sm:grid-cols-2 gap-4" onsubmit="saveProfile(event)">
+<div>
+<label class="block text-xs font-medium text-on-surface-variant dark:text-surface-variant mb-1">Name</label>
+<input class="w-full h-10 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="settings-name" required="" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-medium text-on-surface-variant dark:text-surface-variant mb-1">Email</label>
+<input class="w-full h-10 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="settings-email" required="" type="email"/>
+</div>
+<div class="sm:col-span-2 flex justify-end">
+<button class="px-4 h-9 rounded-xl bg-primary-container text-on-primary-container text-xs font-medium hover:opacity-95 transition-all" type="submit">Save Profile</button>
+</div>
+</form>
+</div>
+<!-- Preferences -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl divide-y divide-outline-variant/40 dark:divide-outline/20 ambient-card overflow-hidden">
+<div class="flex items-center justify-between p-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">dark_mode</span>
+<span class="text-sm font-medium">Dark Mode</span>
+</div>
+<button aria-checked="false" class="w-12 h-7 rounded-full bg-surface-container-high dark:bg-primary-container p-1 transition-colors flex items-center" id="dark-mode-toggle" onclick="toggleDarkMode()" role="switch">
+<span class="w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transform transition-transform" id="dark-mode-knob"></span>
+</button>
+</div>
+<div class="flex items-center justify-between p-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">currency_rupee</span>
+<span class="text-sm font-medium">Default Currency</span>
+</div>
+<span class="text-xs font-medium text-on-surface-variant dark:text-surface-variant">INR (₹)</span>
+</div>
+</div>
+<!-- Data Management (Password-Protected Reset / Delete) -->
+<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card space-y-3">
+<h2 class="text-base font-semibold">Data Management</h2>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant">Export your workspace or permanently wipe all tasks, habits, finances, and notes.</p>
+<div class="flex flex-wrap gap-3 pt-1">
+<button class="h-10 px-4 rounded-xl border border-outline-variant/60 dark:border-outline/30 text-xs font-medium flex items-center gap-2 hover:bg-surface-container-low dark:hover:bg-on-surface/30 transition-all" onclick="exportAllData()">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export All Data</span>
+</button>
+<button class="h-10 px-4 rounded-xl bg-error-container/60 dark:bg-error/20 text-error dark:text-error-container text-xs font-medium flex items-center gap-2 hover:opacity-90 transition-all" onclick="openResetModal()">
+<span class="material-symbols-outlined text-[18px]">delete_forever</span>
+<span>Reset / Delete All Data</span>
+</button>
+<button class="h-10 px-4 rounded-xl bg-surface-container-low dark:bg-on-surface/30 text-xs font-medium flex items-center gap-2 hover:opacity-90 transition-all ml-auto" onclick="logout()">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Log Out</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<!-- ==================== MODALS ==================== -->
+<!-- Add Task Modal -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-xs" id="task-modal">
+<div class="w-full max-w-md bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-6 shadow-2xl space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-semibold">New Task</h3>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low" onclick="closeModal('task-modal')"><span class="material-symbols-outlined text-[20px]">close</span></button>
+</div>
+<form class="space-y-3" onsubmit="submitTask(event)">
+<div>
+<label class="block text-xs font-medium mb-1">Task Title</label>
+<input class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm focus:outline-none focus:border-primary-container" id="new-task-title" placeholder="e.g., Review monthly budget" required="" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-medium mb-1">Priority</label>
+<select class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm" id="new-task-priority">
+<option value="High">High</option>
+<option selected="" value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-medium mb-1">Due</label>
+<input class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm" id="new-task-due" type="text" value="Today"/>
+</div>
+</div>
+<div class="flex justify-end gap-2 pt-2">
+<button class="px-4 h-9 rounded-xl text-xs font-medium border border-outline-variant/60" onclick="closeModal('task-modal')" type="button">Cancel</button>
+<button class="px-4 h-9 rounded-xl text-xs font-medium bg-primary-container text-on-primary-container" type="submit">Add Task</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Add Note Modal -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-xs" id="note-modal">
+<div class="w-full max-w-md bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-6 shadow-2xl space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-semibold">New Quick Note</h3>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low" onclick="closeModal('note-modal')"><span class="material-symbols-outlined text-[20px]">close</span></button>
+</div>
+<form class="space-y-3" onsubmit="submitNote(event)">
+<div>
+<label class="block text-xs font-medium mb-1">Title</label>
+<input class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm focus:outline-none focus:border-primary-container" id="new-note-title" placeholder="Note title..." required="" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-medium mb-1">Content</label>
+<textarea class="w-full p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm focus:outline-none focus:border-primary-container" id="new-note-body" placeholder="Write your note..." required="" rows="3"></textarea>
+</div>
+<div class="flex justify-end gap-2 pt-2">
+<button class="px-4 h-9 rounded-xl text-xs font-medium border border-outline-variant/60" onclick="closeModal('note-modal')" type="button">Cancel</button>
+<button class="px-4 h-9 rounded-xl text-xs font-medium bg-primary-container text-on-primary-container" type="submit">Save Note</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Add / Edit Finance Entry Modal -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-xs" id="finance-modal">
+<div class="w-full max-w-md bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-6 shadow-2xl space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-semibold" id="finance-modal-title">Add Investment</h3>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low" onclick="closeModal('finance-modal')"><span class="material-symbols-outlined text-[20px]">close</span></button>
+</div>
+<form class="space-y-3" onsubmit="submitFinance(event)">
+<input id="fin-edit-id" type="hidden" value=""/>
+<div>
+<label class="block text-xs font-medium mb-1">Fund / Asset Name</label>
+<input class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm focus:outline-none focus:border-primary-container" id="fin-asset" placeholder="e.g., Nifty 50 Index Fund" required="" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-medium mb-1">App / Platform</label>
+<input class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm focus:outline-none focus:border-primary-container" id="fin-platform" placeholder="e.g., Groww, Zerodha, Kuvera" required="" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-medium mb-1">Amount (₹)</label>
+<input class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm" id="fin-amount" min="0" placeholder="25000" required="" step="any" type="number"/>
+</div>
+<div>
+<label class="block text-xs font-medium mb-1">Date</label>
+<input class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm" id="fin-date" required="" type="date"/>
+</div>
+</div>
+<div class="flex justify-end gap-2 pt-2">
+<button class="px-4 h-9 rounded-xl text-xs font-medium border border-outline-variant/60" onclick="closeModal('finance-modal')" type="button">Cancel</button>
+<button class="px-4 h-9 rounded-xl text-xs font-medium bg-primary-container text-on-primary-container" id="finance-submit-btn" type="submit">Save Entry</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Password-Protected Reset / Delete All Data Modal -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-xs" id="reset-modal">
+<div class="w-full max-w-md bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-6 shadow-2xl space-y-4">
+<div class="flex items-center gap-2 text-error">
+<span class="material-symbols-outlined">warning</span>
+<h3 class="text-base font-semibold">Reset / Delete All Data</h3>
+</div>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant">This will permanently wipe all your tasks, habits, investments, and notes. Enter your current password to confirm.</p>
+<form class="space-y-3" onsubmit="confirmResetData(event)">
+<input class="w-full h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 text-sm focus:outline-none focus:border-error" id="reset-password" placeholder="Enter your current password" required="" type="password"/>
+<p class="hidden text-xs text-error font-medium" id="reset-error"></p>
+<div class="flex justify-end gap-2 pt-1">
+<button class="px-4 h-9 rounded-xl text-xs font-medium border border-outline-variant/60" onclick="closeModal('reset-modal')" type="button">Cancel</button>
+<button class="px-4 h-9 rounded-xl text-xs font-medium bg-error text-on-error" type="submit">Confirm Wipe</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Quick Add Modal -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-xs" id="quick-add-modal">
+<div class="w-full max-w-sm bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 shadow-2xl space-y-2">
+<div class="flex items-center justify-between mb-2">
+<h3 class="text-base font-semibold">Quick Add</h3>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low" onclick="closeModal('quick-add-modal')"><span class="material-symbols-outlined text-[20px]">close</span></button>
+</div>
+<button class="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container text-sm font-medium" onclick="closeModal('quick-add-modal'); switchView('tasks'); openTaskModal()">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary">add_task</span>New Task
+      </button>
+<button class="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container text-sm font-medium" onclick="closeModal('quick-add-modal'); switchView('notes'); openNoteModal()">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary">note_add</span>New Note
+      </button>
+<button class="w-full flex items-center gap-3 p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container text-sm font-medium" onclick="closeModal('quick-add-modal'); switchView('finance'); openFinanceModal()">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary">trending_up</span>New Investment
+      </button>
+</div>
+</div>
+<!-- Toast -->
+<div class="fixed bottom-5 right-5 z-50 hidden bg-inverse-surface dark:bg-surface-container-lowest text-inverse-on-surface dark:text-on-surface px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium" id="toast"></div>
+<script>
+    // ==================== STORAGE KEYS & STATE ====================
+    const USERS_KEY = 'lifeos_users_v1';
+    const SESSION_KEY = 'lifeos_session_email_v1';
+    const CHART_COLORS = ['#635bff', '#008554', '#f59e0b', '#ec4899', '#0ea5e9', '#8b5cf6', '#10b981'];
+
+    let authMode = 'signin';
+    let currentUser = null;
+    let currentView = 'overview';
+    let taskFilter = 'All';
+
+    // Workspace state (loaded per user)
+    let workspace = {
+      tasks: [],
+      notes: [],
+      habits: { exercise: false, personal: false },
+      transactions: []
+    };
+
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; }
+    }
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+    function getWorkspaceKey(email) {
+      return 'lifeos_workspace_' + email.toLowerCase();
+    }
+    function saveWorkspace() {
+      if (!currentUser) return;
+      localStorage.setItem(getWorkspaceKey(currentUser.email), JSON.stringify(workspace));
+    }
+    function loadWorkspace(email) {
+      try {
+        const raw = localStorage.getItem(getWorkspaceKey(email));
+        if (raw) {
+          workspace = JSON.parse(raw);
+          if (!workspace.transactions) workspace.transactions = [];
+        } else {
+          workspace = { tasks: [], notes: [], habits: { exercise: false, personal: false }, transactions: [] };
+        }
+      } catch {
+        workspace = { tasks: [], notes: [], habits: { exercise: false, personal: false }, transactions: [] };
+      }
+    }
+
+    // ==================== AUTHENTICATION ====================
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('auth-name').required = isSignup;
+      document.getElementById('auth-password-label').textContent = isSignup ? 'Create Password' : 'Password';
+      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Sign In';
+      document.getElementById('tab-signin').className = isSignup
+        ? 'py-2 rounded-lg text-sm font-medium text-on-surface-variant dark:text-surface-variant transition-all'
+        : 'py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-inverse-surface shadow-sm transition-all';
+      document.getElementById('tab-signup').className = isSignup
+        ? 'py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-inverse-surface shadow-sm transition-all'
+        : 'py-2 rounded-lg text-sm font-medium text-on-surface-variant dark:text-surface-variant transition-all';
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('auth-name').value.trim();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+      const users = getUsers();
+
+      if (authMode === 'signup') {
+        if (users[email]) {
+          errEl.textContent = 'An account with this email already exists. Please sign in.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        users[email] = { name: name || email.split('@')[0], email, password };
+        saveUsers(users);
+        workspace = { tasks: [], notes: [], habits: { exercise: false, personal: false }, transactions: [] };
+        localStorage.setItem(getWorkspaceKey(email), JSON.stringify(workspace));
+        loginUser(users[email]);
+        showToast('Account created! Welcome to your fresh LifeOS workspace.');
+      } else {
+        const user = users[email];
+        if (!user || user.password !== password) {
+          errEl.textContent = 'Invalid email or password.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        loginUser(user);
+      }
+    }
+
+    function loginUser(user) {
+      currentUser = user;
+      localStorage.setItem(SESSION_KEY, user.email);
+      loadWorkspace(user.email);
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      syncUserUI();
+      renderAll();
+      switchView('overview');
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('auth-password').value = '';
+      showToast('Logged out');
+    }
+
+    function syncUserUI() {
+      if (!currentUser) return;
+      const initials = currentUser.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || 'U';
+      document.getElementById('sidebar-avatar').textContent = initials;
+      document.getElementById('topbar-avatar').textContent = initials;
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-user-email').textContent = currentUser.email;
+      document.getElementById('greeting-title').textContent = 'Good Morning, ' + currentUser.name.split(' ')[0];
+      document.getElementById('settings-name').value = currentUser.name;
+      document.getElementById('settings-email').value = currentUser.email;
+    }
+
+    // ==================== EDITABLE PROFILE ====================
+    function saveProfile(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const newName = document.getElementById('settings-name').value.trim();
+      const newEmail = document.getElementById('settings-email').value.trim().toLowerCase();
+      if (!newName || !newEmail) return;
+
+      const users = getUsers();
+      const oldEmail = currentUser.email;
+
+      if (newEmail !== oldEmail) {
+        if (users[newEmail]) {
+          showToast('Email already in use');
+          return;
+        }
+        localStorage.setItem(getWorkspaceKey(newEmail), JSON.stringify(workspace));
+        localStorage.removeItem(getWorkspaceKey(oldEmail));
+        delete users[oldEmail];
+      }
+
+      currentUser.name = newName;
+      currentUser.email = newEmail;
+      users[newEmail] = currentUser;
+      saveUsers(users);
+      localStorage.setItem(SESSION_KEY, newEmail);
+      syncUserUI();
+      showToast('Profile updated');
+    }
+
+    // ==================== PASSWORD-PROTECTED RESET / DELETE ====================
+    function openResetModal() {
+      document.getElementById('reset-password').value = '';
+      document.getElementById('reset-error').classList.add('hidden');
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function confirmResetData(e) {
+      e.preventDefault();
+      const pwd = document.getElementById('reset-password').value;
+      const errEl = document.getElementById('reset-error');
+      if (!currentUser || pwd !== currentUser.password) {
+        errEl.textContent = 'Incorrect password. Data was not deleted.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      workspace = { tasks: [], notes: [], habits: { exercise: false, personal: false }, transactions: [] };
+      saveWorkspace();
+      closeModal('reset-modal');
+      renderAll();
+      showToast('All data has been wiped.');
+    }
+
+    // ==================== NAVIGATION & UI ====================
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-' + view).classList.remove('hidden');
+
+      const titles = {
+        overview: 'Overview',
+        tasks: 'Tasks',
+        habits: 'Habit Tracker',
+        finance: 'Finance & Investments',
+        notes: 'Quick Notes',
+        reports: 'Monthly Reports',
+        settings: 'Settings'
+      };
+      document.getElementById('topbar-title').textContent = titles[view] || 'LifeOS';
+
+      document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === view;
+        btn.className = active
+          ? 'sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-primary-fixed dark:bg-primary-container text-on-primary-fixed dark:text-on-primary-container transition-all'
+          : 'sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-on-surface/30 transition-all';
+      });
+      toggleMobileSidebar(false);
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+    function openQuickAddModal() {
+      document.getElementById('quick-add-modal').classList.remove('hidden');
+    }
+
+    // ==================== DARK MODE ====================
+    function syncDarkModeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const knob = document.getElementById('dark-mode-knob');
+      const toggle = document.getElementById('dark-mode-toggle');
+      const icon = document.getElementById('topbar-theme-icon');
+      if (isDark) {
+        knob.classList.add('translate-x-5');
+        toggle.setAttribute('aria-checked', 'true');
+        icon.textContent = 'light_mode';
+      } else {
+        knob.classList.remove('translate-x-5');
+        toggle.setAttribute('aria-checked', 'false');
+        icon.textContent = 'dark_mode';
+      }
+    }
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('lifeos-theme', isDark ? 'dark' : 'light');
+      syncDarkModeUI();
+    }
+
+    // ==================== TASKS ====================
+    function openTaskModal() {
+      document.getElementById('new-task-title').value = '';
+      document.getElementById('task-modal').classList.remove('hidden');
+    }
+    function submitTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-task-title').value.trim();
+      const priority = document.getElementById('new-task-priority').value;
+      const due = document.getElementById('new-task-due').value.trim() || 'Today';
+      if (!title) return;
+      workspace.tasks.unshift({ id: Date.now(), title, priority, due, done: false, overdue: priority === 'Overdue' });
+      saveWorkspace();
+      closeModal('task-modal');
+      renderTasks();
+      updateOverview();
+      showToast('Task added');
+    }
+    function toggleTask(id) {
+      const t = workspace.tasks.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        saveWorkspace();
+        renderTasks();
+        updateOverview();
+      }
+    }
+    function deleteTask(id) {
+      workspace.tasks = workspace.tasks.filter(x => x.id !== id);
+      saveWorkspace();
+      renderTasks();
+      updateOverview();
+    }
+    function setTaskFilter(filter) {
+      taskFilter = filter;
+      document.querySelectorAll('.task-filter-pill').forEach(pill => {
+        pill.className = pill.getAttribute('data-filter') === filter
+          ? 'task-filter-pill px-3.5 h-8 rounded-full text-xs font-medium bg-primary-container text-on-primary-container whitespace-nowrap'
+          : 'task-filter-pill px-3.5 h-8 rounded-full text-xs font-medium bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 text-on-surface-variant whitespace-nowrap';
+      });
+      renderTasks();
+    }
+    function renderTasks() {
+      const q = (document.getElementById('task-search')?.value || '').toLowerCase();
+      const allTasks = workspace.tasks;
+      const total = allTasks.length;
+      const doneCount = allTasks.filter(t => t.done).length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      // Update Task Completion & Priority Breakdown Bars
+      document.getElementById('tasks-progress-label').textContent = `${pct}% (${doneCount}/${total})`;
+      document.getElementById('tasks-progress-bar').style.width = pct + '%';
+
+      const highC = allTasks.filter(t => t.priority === 'High').length;
+      const medC = allTasks.filter(t => t.priority === 'Medium').length;
+      const lowC = allTasks.filter(t => t.priority === 'Low').length;
+      document.getElementById('prio-high-count').textContent = highC;
+      document.getElementById('prio-med-count').textContent = medC;
+      document.getElementById('prio-low-count').textContent = lowC;
+
+      const pTotal = highC + medC + lowC;
+      document.getElementById('tasks-priority-bar').innerHTML = pTotal ? `
+        <div style="width: ${(highC / pTotal) * 100}%" class="h-full bg-error transition-all duration-300"></div>
+        <div style="width: ${(medC / pTotal) * 100}%" class="h-full bg-primary-container transition-all duration-300"></div>
+        <div style="width: ${(lowC / pTotal) * 100}%" class="h-full bg-tertiary-container transition-all duration-300"></div>
+      ` : '';
+
+      const filtered = allTasks.filter(t => {
+        const matchesSearch = t.title.toLowerCase().includes(q);
+        const matchesFilter = taskFilter === 'All' || (taskFilter === 'Overdue' ? t.overdue : t.priority === taskFilter);
+        return matchesSearch && matchesFilter;
+      });
+      const active = filtered.filter(t => !t.done);
+      const completed = filtered.filter(t => t.done);
+      document.getElementById('active-task-count').textContent = active.length;
+      document.getElementById('completed-task-count').textContent = completed.length;
+
+      document.getElementById('active-tasks-list').innerHTML = active.length ? active.map(t => `
+        <div class="flex items-center justify-between p-3.5 gap-3">
+          <button onclick="toggleTask(${t.id})" class="flex items-center gap-3 text-left flex-1">
+            <span class="material-symbols-outlined text-on-surface-variant">radio_button_unchecked</span>
+            <div>
+              <p class="text-sm font-medium">${t.title}</p>
+              <span class="text-xs text-on-surface-variant dark:text-surface-variant">${t.priority} · ${t.due}</span>
+            </div>
+          </button>
+          <button onclick="deleteTask(${t.id})" class="text-on-surface-variant hover:text-error p-1"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+        </div>
+      `).join('') : '<p class="p-4 text-xs text-on-surface-variant">No active tasks</p>';
+
+      document.getElementById('completed-tasks-list').innerHTML = completed.length ? completed.map(t => `
+        <div class="flex items-center justify-between p-3.5 gap-3 opacity-75">
+          <button onclick="toggleTask(${t.id})" class="flex items-center gap-3 text-left flex-1">
+            <span class="material-symbols-outlined text-tertiary dark:text-tertiary-fixed" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+            <p class="text-sm line-through">${t.title}</p>
+          </button>
+          <button onclick="deleteTask(${t.id})" class="text-on-surface-variant hover:text-error p-1"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+        </div>
+      `).join('') : '<p class="p-4 text-xs text-on-surface-variant">No completed tasks</p>';
+    }
+
+    // ==================== HABITS ====================
+    function toggleHabit(key) {
+      workspace.habits[key] = !workspace.habits[key];
+      saveWorkspace();
+      renderHabits();
+      updateOverview();
+      showToast((key === 'exercise' ? 'Exercise' : 'Personal Work') + (workspace.habits[key] ? ' completed' : ' marked pending'));
+    }
+    function renderHabits() {
+      const ex = workspace.habits.exercise;
+      const pw = workspace.habits.personal;
+
+      const setHabitBtn = (iconId, badgeId, done) => {
+        const icon = document.getElementById(iconId);
+        const badge = document.getElementById(badgeId);
+        icon.textContent = done ? 'check_circle' : 'radio_button_unchecked';
+        icon.className = done ? 'material-symbols-outlined text-[20px] text-tertiary dark:text-tertiary-fixed' : 'material-symbols-outlined text-[20px] text-on-surface-variant';
+        icon.style.fontVariationSettings = done ? "'FILL' 1" : "'FILL' 0";
+        badge.textContent = done ? 'Completed' : 'Pending';
+        badge.className = done
+          ? 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-tertiary-fixed/50 dark:bg-tertiary/30 text-tertiary dark:text-tertiary-fixed'
+          : 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-container-high dark:bg-on-surface/50 text-on-surface-variant';
+      };
+
+      setHabitBtn('ov-hab-ex-icon', 'ov-hab-ex-badge', ex);
+      setHabitBtn('ov-hab-pw-icon', 'ov-hab-pw-badge', pw);
+
+      document.getElementById('hab-ex-status').textContent = ex ? 'check_circle' : 'radio_button_unchecked';
+      document.getElementById('hab-ex-status').className = ex ? 'material-symbols-outlined text-tertiary dark:text-tertiary-fixed' : 'material-symbols-outlined text-on-surface-variant';
+      document.getElementById('hab-ex-sub').textContent = ex ? 'Completed today' : 'Tap to complete';
+      document.getElementById('hab-ex-rate').textContent = ex ? '100%' : '0%';
+
+      document.getElementById('hab-pw-status').textContent = pw ? 'check_circle' : 'radio_button_unchecked';
+      document.getElementById('hab-pw-status').className = pw ? 'material-symbols-outlined text-tertiary dark:text-tertiary-fixed' : 'material-symbols-outlined text-on-surface-variant';
+      document.getElementById('hab-pw-sub').textContent = pw ? 'Completed today' : 'Tap to complete';
+      document.getElementById('hab-pw-rate').textContent = pw ? '100%' : '0%';
+
+      // 7-Day Consistency Bar Chart
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const todayIdx = 6;
+      const todayScore = ((ex ? 50 : 0) + (pw ? 50 : 0));
+      document.getElementById('habit-7day-chart').innerHTML = days.map((d, idx) => {
+        const val = idx === todayIdx ? todayScore : 0;
+        return `
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <div class="w-full max-w-[32px] bg-surface-container-low dark:bg-on-surface/40 rounded-lg h-full flex items-end overflow-hidden">
+              <div class="w-full bg-tertiary-container rounded-lg transition-all duration-300" style="height: ${val}%"></div>
+            </div>
+            <span class="text-[11px] font-medium text-on-surface-variant dark:text-surface-variant">${d}</span>
+          </div>
+        `;
+      }).join('');
+
+      const cells = Array.from({ length: 31 }, (_, i) => {
+        const active = (i === 30) && (ex || pw);
+        const cls = active ? 'bg-tertiary-container text-on-tertiary' : 'bg-surface-container-high dark:bg-on-surface/50 text-on-surface-variant';
+        return `<div class="aspect-square rounded-md ${cls} flex items-center justify-center text-[11px] font-medium">${i + 1}</div>`;
+      }).join('');
+      document.getElementById('habit-heatmap').innerHTML = cells;
+    }
+
+    // ==================== FINANCE & INVESTMENTS (SIMPLIFIED + EDITABLE) ====================
+    function openFinanceModal(editId = null) {
+      const titleEl = document.getElementById('finance-modal-title');
+      const editInput = document.getElementById('fin-edit-id');
+      if (editId) {
+        const entry = workspace.transactions.find(t => t.id === editId);
+        if (!entry) return;
+        titleEl.textContent = 'Edit Investment';
+        editInput.value = entry.id;
+        document.getElementById('fin-asset').value = entry.asset;
+        document.getElementById('fin-platform').value = entry.platform;
+        document.getElementById('fin-amount').value = entry.amount;
+        document.getElementById('fin-date').value = entry.date;
+      } else {
+        titleEl.textContent = 'Add Investment';
+        editInput.value = '';
+        document.getElementById('fin-asset').value = '';
+        document.getElementById('fin-platform').value = '';
+        document.getElementById('fin-amount').value = '';
+        document.getElementById('fin-date').value = new Date().toISOString().split('T')[0];
+      }
+      document.getElementById('finance-modal').classList.remove('hidden');
+    }
+
+    function submitFinance(e) {
+      e.preventDefault();
+      const editId = document.getElementById('fin-edit-id').value;
+      const asset = document.getElementById('fin-asset').value.trim();
+      const platform = document.getElementById('fin-platform').value.trim();
+      const amount = parseFloat(document.getElementById('fin-amount').value) || 0;
+      const date = document.getElementById('fin-date').value;
+      if (!asset || !platform || amount < 0) return;
+
+      if (editId) {
+        const idx = workspace.transactions.findIndex(t => t.id === Number(editId));
+        if (idx !== -1) {
+          workspace.transactions[idx] = { id: Number(editId), asset, platform, amount, date };
+          showToast('Investment updated');
+        }
+      } else {
+        workspace.transactions.unshift({ id: Date.now(), asset, platform, amount, date });
+        showToast('Investment added');
+      }
+
+      saveWorkspace();
+      closeModal('finance-modal');
+      renderFinance();
+      updateOverview();
+    }
+
+    function deleteTransaction(id) {
+      workspace.transactions = workspace.transactions.filter(t => t.id !== id);
+      saveWorkspace();
+      renderFinance();
+      updateOverview();
+      showToast('Investment deleted');
+    }
+
+    function calcFinanceTotals() {
+      const totalInvested = workspace.transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+      const totalEntries = workspace.transactions.length;
+      const byPlatform = {};
+      workspace.transactions.forEach(t => {
+        const p = t.platform || 'Other';
+        byPlatform[p] = (byPlatform[p] || 0) + (Number(t.amount) || 0);
+      });
+      return { totalInvested, totalEntries, byPlatform };
+    }
+
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function renderFinance() {
+      const { totalInvested, totalEntries, byPlatform } = calcFinanceTotals();
+      document.getElementById('fin-total-invested').textContent = formatINR(totalInvested);
+      document.getElementById('fin-total-entries').textContent = totalEntries;
+      document.getElementById('finance-donut-total').textContent = formatINR(totalInvested);
+
+      // Render SVG Donut Chart
+      const svg = document.getElementById('finance-donut-svg');
+      const legend = document.getElementById('finance-chart-legend');
+      const entries = Object.entries(byPlatform).sort((a, b) => b[1] - a[1]);
+
+      if (!totalInvested || !entries.length) {
+        svg.innerHTML = '<circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="12" class="text-surface-container-low dark:text-on-surface/40" />';
+        legend.innerHTML = '<p class="text-xs text-on-surface-variant col-span-2">Add investments to see platform distribution.</p>';
+      } else {
+        const radius = 38;
+        const circumference = 2 * Math.PI * radius;
+        let offset = 0;
+        svg.innerHTML = entries.map(([plat, amt], i) => {
+          const pct = amt / totalInvested;
+          const dash = pct * circumference;
+          const color = CHART_COLORS[i % CHART_COLORS.length];
+          const circle = `<circle cx="50" cy="50" r="${radius}" fill="none" stroke="${color}" stroke-width="12" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="${-offset}" class="transition-all duration-500" />`;
+          offset += dash;
+          return circle;
+        }).join('');
+
+        legend.innerHTML = entries.map(([plat, amt], i) => {
+          const color = CHART_COLORS[i % CHART_COLORS.length];
+          const pct = Math.round((amt / totalInvested) * 100);
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color}"></span>
+                <span class="text-xs font-medium truncate">${plat}</span>
+              </div>
+              <span class="text-xs font-semibold tabular-nums ml-2">${pct}% (${formatINR(amt)})</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Entries List with Edit & Delete
+      document.getElementById('finance-holdings').innerHTML = workspace.transactions.length ? workspace.transactions.map(t => `
+        <div class="flex items-center justify-between p-4 gap-3 hover:bg-surface-container-low/50 dark:hover:bg-on-surface/20 transition-colors">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold truncate">${t.asset}</p>
+            <p class="text-xs text-on-surface-variant dark:text-surface-variant mt-0.5">${t.platform} · ${t.date}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <p class="text-sm font-semibold tabular-nums mr-2">${formatINR(t.amount)}</p>
+            <button onclick="openFinanceModal(${t.id})" class="p-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary-fixed/40 dark:hover:bg-primary-container/20 transition-colors" title="Edit">
+              <span class="material-symbols-outlined text-[18px]">edit</span>
+            </button>
+            <button onclick="deleteTransaction(${t.id})" class="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/40 dark:hover:bg-error/20 transition-colors" title="Delete">
+              <span class="material-symbols-outlined text-[18px]">delete</span>
+            </button>
+          </div>
+        </div>
+      `).join('') : '<p class="p-6 text-center text-xs text-on-surface-variant">No investments yet. Click "+ Add Investment" to get started.</p>';
+    }
+
+    // ==================== QUICK NOTES ====================
+    function openNoteModal() {
+      document.getElementById('new-note-title').value = '';
+      document.getElementById('new-note-body').value = '';
+      document.getElementById('note-modal').classList.remove('hidden');
+    }
+    function submitNote(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-note-title').value.trim();
+      const body = document.getElementById('new-note-body').value.trim();
+      if (!title) return;
+      workspace.notes.unshift({ id: Date.now(), title, body, pinned: false, updated: 'Just now' });
+      saveWorkspace();
+      closeModal('note-modal');
+      renderNotes();
+      updateOverview();
+      showToast('Note saved');
+    }
+    function togglePin(id) {
+      const n = workspace.notes.find(x => x.id === id);
+      if (n) { n.pinned = !n.pinned; saveWorkspace(); renderNotes(); }
+    }
+    function deleteNote(id) {
+      workspace.notes = workspace.notes.filter(x => x.id !== id);
+      saveWorkspace();
+      renderNotes();
+      updateOverview();
+    }
+    function renderNotes() {
+      const q = (document.getElementById('note-search')?.value || '').toLowerCase();
+      const filtered = workspace.notes.filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+      const card = n => `
+        <div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-4 ambient-card space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-sm font-semibold">${n.title}</h3>
+            <div class="flex items-center gap-1">
+              <button onclick="togglePin(${n.id})" class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[18px]" ${n.pinned ? 'style="font-variation-settings: \'FILL\' 1;"' : ''}>push_pin</span></button>
+              <button onclick="deleteNote(${n.id})" class="text-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+            </div>
+          </div>
+          <p class="text-xs text-on-surface-variant dark:text-surface-variant whitespace-pre-line">${n.body}</p>
+          <p class="text-[11px] text-on-surface-variant/70">${n.updated}</p>
+        </div>
+      `;
+      const pinned = filtered.filter(n => n.pinned);
+      const others = filtered.filter(n => !n.pinned);
+      document.getElementById('pinned-notes-grid').innerHTML = pinned.length ? pinned.map(card).join('') : '<p class="text-xs text-on-surface-variant">No pinned notes</p>';
+      document.getElementById('recent-notes-grid').innerHTML = others.length ? others.map(card).join('') : '<p class="text-xs text-on-surface-variant">No notes yet</p>';
+    }
+
+    // ==================== OVERVIEW & REPORTS ====================
+    function updateOverview() {
+      const total = workspace.tasks.length;
+      const done = workspace.tasks.filter(t => t.done).length;
+      const pending = total - done;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('ov-task-total').textContent = total;
+      document.getElementById('ov-task-done').textContent = done;
+      document.getElementById('ov-task-pending').textContent = pending;
+      document.getElementById('ov-task-pct').textContent = pct + '%';
+      document.getElementById('ov-task-bar').style.width = pct + '%';
+      document.getElementById('ov-task-ring').style.strokeDashoffset = 100.5 - (100.5 * pct) / 100;
+
+      document.getElementById('ov-prog-task').textContent = pct + '%';
+      document.getElementById('ov-prog-task-bar').style.width = pct + '%';
+
+      const exPct = workspace.habits.exercise ? 100 : 0;
+      const pwPct = workspace.habits.personal ? 100 : 0;
+      const habAvg = Math.round((exPct + pwPct) / 2);
+      document.getElementById('ov-hab-ring-pct').textContent = habAvg + '%';
+      document.getElementById('ov-hab-ring').style.strokeDashoffset = 94.2 - (94.2 * habAvg) / 100;
+
+      document.getElementById('ov-prog-ex').textContent = exPct + '%';
+      document.getElementById('ov-prog-ex-bar').style.width = exPct + '%';
+      document.getElementById('ov-prog-pw').textContent = pwPct + '%';
+      document.getElementById('ov-prog-pw-bar').style.width = pwPct + '%';
+
+      const { totalInvested, totalEntries, byPlatform } = calcFinanceTotals();
+      document.getElementById('ov-fin-invested').textContent = formatINR(totalInvested);
+      document.getElementById('ov-fin-entries').textContent = totalEntries + (totalEntries === 1 ? ' fund' : ' funds');
+
+      const miniBar = document.getElementById('ov-fin-mini-bar');
+      const platEntries = Object.entries(byPlatform);
+      miniBar.innerHTML = (totalInvested && platEntries.length) ? platEntries.map(([p, amt], i) => {
+        const w = (amt / totalInvested) * 100;
+        return `<div style="width: ${w}%; background-color: ${CHART_COLORS[i % CHART_COLORS.length]}" class="h-full transition-all duration-300" title="${p}: ${formatINR(amt)}"></div>`;
+      }).join('') : '';
+
+      document.getElementById('ov-recent-notes').innerHTML = workspace.notes.length
+        ? workspace.notes.slice(0, 3).map(n => `
+          <div onclick="switchView('notes')" class="cursor-pointer p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-medium truncate">${n.title}</p>
+              <p class="text-xs text-on-surface-variant dark:text-surface-variant truncate">${n.body}</p>
+            </div>
+            <span class="text-[11px] text-on-surface-variant shrink-0">${n.updated}</span>
+          </div>
+        `).join('')
+        : '<p class="text-xs text-on-surface-variant">No notes yet.</p>';
+
+      // Reports
+      document.getElementById('rep-task-pct').textContent = pct + '%';
+      document.getElementById('rep-task-sub').textContent = `${done} of ${total} tasks completed`;
+      document.getElementById('rep-task-ring').style.strokeDashoffset = 100.5 - (100.5 * pct) / 100;
+
+      document.getElementById('rep-habit-pct').textContent = habAvg + '%';
+      document.getElementById('rep-habit-ring').style.strokeDashoffset = 100.5 - (100.5 * habAvg) / 100;
+
+      document.getElementById('rep-fin-val').textContent = formatINR(totalInvested);
+      document.getElementById('rep-fin-entries').textContent = `${totalEntries} ${totalEntries === 1 ? 'fund' : 'funds'} tracked`;
+
+      // Monthly Investment Contributions Bar Chart
+      const byMonth = {};
+      workspace.transactions.forEach(t => {
+        const m = (t.date || '').slice(0, 7) || 'Unknown';
+        byMonth[m] = (byMonth[m] || 0) + (Number(t.amount) || 0);
+      });
+      const months = Object.entries(byMonth).sort((a, b) => a[0].localeCompare(b[0]));
+      const maxM = months.reduce((mx, [, v]) => Math.max(mx, v), 0);
+      document.getElementById('rep-fin-bars').innerHTML = months.length ? months.map(([m, val]) => {
+        const h = maxM ? Math.max(10, Math.round((val / maxM) * 100)) : 0;
+        return `
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end min-w-[56px]">
+            <span class="text-[10px] font-semibold tabular-nums">${formatINR(val)}</span>
+            <div class="w-8 bg-surface-container-low dark:bg-on-surface/40 rounded-lg h-full flex items-end overflow-hidden">
+              <div class="w-full bg-primary-container rounded-lg transition-all duration-300" style="height: ${h}%"></div>
+            </div>
+            <span class="text-[11px] text-on-surface-variant dark:text-surface-variant">${m}</span>
+          </div>
+        `;
+      }).join('') : '<p class="text-xs text-on-surface-variant">No monthly investment data yet.</p>';
+    }
+
+    function renderAll() {
+      renderTasks();
+      renderHabits();
+      renderFinance();
+      renderNotes();
+      updateOverview();
+    }
+
+    // ==================== UTILITIES ====================
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('greeting-subtitle').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function exportAllData() {
+      const data = JSON.stringify({ user: { name: currentUser?.name, email: currentUser?.email }, workspace }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lifeos-export.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported lifeos-export.json');
+    }
+
+    // ==================== INIT ====================
+    syncDarkModeUI();
+    (function initSession() {
+      const savedEmail = localStorage.getItem(SESSION_KEY);
+      const users = getUsers();
+      if (savedEmail && users[savedEmail]) {
+        loginUser(users[savedEmail]);
+      } else {
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      }
+    })();
+  </script>
+</body></html>
