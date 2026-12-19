@@ -106,7 +106,7 @@
       background-attachment: fixed;
     }
     .dark .atmospheric-bg {
-      background-color: #191c1e;
+      background-color: #111317;
       background-image:
         radial-gradient(at 15% 10%, rgba(99, 91, 255, 0.16) 0px, transparent 45%),
         radial-gradient(at 85% 20%, rgba(0, 133, 84, 0.12) 0px, transparent 45%),
@@ -147,8 +147,9 @@
 <script>
     (function() {
       const savedTheme = localStorage.getItem('lifeos-theme');
-      if (savedTheme === 'dark') {
+      if (!savedTheme || savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
+        if (!savedTheme) localStorage.setItem('lifeos-theme', 'dark');
       }
     })();
   </script>
@@ -156,38 +157,44 @@
 <body class="atmospheric-bg text-on-surface dark:text-inverse-on-surface min-h-screen transition-colors duration-200">
 <!-- ==================== 1. AUTH SCREEN (LOGIN / CREATE ACCOUNT) ==================== -->
 <div class="min-h-screen flex items-center justify-center p-4" id="auth-screen">
-<div class="w-full max-w-md bg-surface-container-lowest/95 dark:bg-inverse-surface/95 backdrop-blur-md border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-8 ambient-card animate-fade-in-up">
+<div class="w-full max-w-md bg-surface-container-lowest/95 dark:bg-[#1a1c20]/95 backdrop-blur-md border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-8 ambient-card animate-fade-in-up">
 <div class="flex items-center gap-3 mb-6">
 <div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-lg shadow-sm">L</div>
 <div>
-<h1 class="text-xl font-bold tracking-tight">LifeOS</h1>
+<h1 class="text-xl font-bold tracking-tight dark:text-inverse-on-surface">LifeOS</h1>
 <p class="text-xs text-on-surface-variant dark:text-surface-variant">Personal Productivity &amp; Finance</p>
 </div>
 </div>
 <!-- Auth Mode Tabs -->
-<div class="grid grid-cols-2 gap-1 p-1 bg-surface-container-low dark:bg-on-surface/40 rounded-xl mb-6">
-<button class="py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-inverse-surface shadow-sm transition-all" id="tab-signin" onclick="setAuthMode('signin')">Sign In</button>
+<div class="grid grid-cols-2 gap-1 p-1 bg-surface-container-low dark:bg-[#111317] rounded-xl mb-6 border border-transparent dark:border-outline/20">
+<button class="py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-[#282a2e] dark:text-inverse-on-surface shadow-sm transition-all" id="tab-signin" onclick="setAuthMode('signin')">Sign In</button>
 <button class="py-2 rounded-lg text-sm font-medium text-on-surface-variant dark:text-surface-variant transition-all" id="tab-signup" onclick="setAuthMode('signup')">Create Account</button>
 </div>
 <form class="space-y-4" id="auth-form" onsubmit="handleAuthSubmit(event)">
 <div class="hidden" id="auth-name-wrap">
 <label class="block text-xs font-medium text-on-surface-variant dark:text-surface-variant mb-1">Full Name</label>
-<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="auth-name" placeholder="e.g., Alex Morgan" type="text"/>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-[#111317] border border-outline-variant/60 dark:border-outline/30 text-sm dark:text-inverse-on-surface dark:placeholder:text-outline focus:outline-none focus:border-primary-container" id="auth-name" placeholder="e.g., Alex Morgan" type="text"/>
 </div>
 <div>
 <label class="block text-xs font-medium text-on-surface-variant dark:text-surface-variant mb-1">Email Address</label>
-<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="auth-email" placeholder="you@example.com" required="" type="email"/>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-[#111317] border border-outline-variant/60 dark:border-outline/30 text-sm dark:text-inverse-on-surface dark:placeholder:text-outline focus:outline-none focus:border-primary-container" id="auth-email" placeholder="you@example.com" required="" type="email"/>
 </div>
 <div>
 <label class="block text-xs font-medium text-on-surface-variant dark:text-surface-variant mb-1" id="auth-password-label">Password</label>
-<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="auth-password" minlength="4" placeholder="••••••••" required="" type="password"/>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low dark:bg-[#111317] border border-outline-variant/60 dark:border-outline/30 text-sm dark:text-inverse-on-surface dark:placeholder:text-outline focus:outline-none focus:border-primary-container" id="auth-password" minlength="4" placeholder="••••••••" required="" type="password"/>
 </div>
 <p class="hidden text-xs text-error font-medium" id="auth-error"></p>
-<button class="w-full h-11 rounded-xl bg-primary-container text-on-primary-container font-medium text-sm hover:opacity-95 active:scale-[0.99] transition-all" id="auth-submit-btn" type="submit">Sign In</button>
+<button class="w-full h-11 rounded-xl bg-primary-container text-on-primary-container font-medium text-sm hover:opacity-95 active:scale-[0.99] transition-all shadow-sm" id="auth-submit-btn" type="submit">Sign In</button>
 </form>
 <p class="mt-5 text-xs text-center text-on-surface-variant dark:text-surface-variant" id="auth-hint">
         New to LifeOS? Switch to <button class="text-primary dark:text-inverse-primary font-medium hover:underline" onclick="setAuthMode('signup')" type="button">Create Account</button> for a fresh workspace.
       </p>
+<div class="mt-5 pt-4 border-t border-outline-variant/40 dark:border-outline/20 text-center">
+<button class="inline-flex items-center gap-1.5 text-xs font-medium text-primary dark:text-inverse-primary hover:underline transition-all" onclick="openReadmeModal()" type="button">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+<span>About LifeOS — Click here to know about this tool (README)</span>
+</button>
+</div>
 </div>
 </div>
 <!-- ==================== 2. DESKTOP APP SHELL ==================== -->
@@ -341,22 +348,7 @@
 <button class="text-xs font-medium text-primary dark:text-inverse-primary hover:underline" onclick="switchView('habits')">View all</button>
 </div>
 </div>
-<div class="space-y-2.5">
-<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container dark:hover:bg-on-surface/40 transition-all" onclick="toggleHabit('exercise')">
-<div class="flex items-center gap-2.5">
-<span class="material-symbols-outlined text-[20px]" id="ov-hab-ex-icon">radio_button_unchecked</span>
-<span class="text-sm font-medium">Exercise</span>
-</div>
-<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full" id="ov-hab-ex-badge">Pending</span>
-</button>
-<button class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container dark:hover:bg-on-surface/40 transition-all" onclick="toggleHabit('personal')">
-<div class="flex items-center gap-2.5">
-<span class="material-symbols-outlined text-[20px]" id="ov-hab-pw-icon">radio_button_unchecked</span>
-<span class="text-sm font-medium">Personal Work</span>
-</div>
-<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full" id="ov-hab-pw-badge">Pending</span>
-</button>
-</div>
+<div class="space-y-2.5 max-h-36 overflow-y-auto no-scrollbar" id="ov-habits-list"></div>
 </div>
 <!-- Total Invested Summary Card (Simplified) -->
 <div class="cursor-pointer bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card hover:border-primary-container/50 flex flex-col justify-between" onclick="switchView('finance')">
@@ -409,20 +401,11 @@
 </div>
 <div>
 <div class="flex justify-between text-xs font-medium mb-1">
-<span>Personal Work Habit</span>
-<span class="tabular-nums text-tertiary dark:text-tertiary-fixed" id="ov-prog-pw">0%</span>
+<span>Habit Consistency (Today)</span>
+<span class="tabular-nums text-tertiary dark:text-tertiary-fixed" id="ov-prog-hab">0%</span>
 </div>
 <div class="w-full h-2 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden">
-<div class="h-full bg-tertiary-container rounded-full transition-all duration-300" id="ov-prog-pw-bar" style="width: 0%"></div>
-</div>
-</div>
-<div>
-<div class="flex justify-between text-xs font-medium mb-1">
-<span>Exercise Habit</span>
-<span class="tabular-nums text-tertiary dark:text-tertiary-fixed" id="ov-prog-ex">0%</span>
-</div>
-<div class="w-full h-2 bg-surface-container-low dark:bg-on-surface/40 rounded-full overflow-hidden">
-<div class="h-full bg-tertiary-container rounded-full transition-all duration-300" id="ov-prog-ex-bar" style="width: 0%"></div>
+<div class="h-full bg-tertiary-container rounded-full transition-all duration-300" id="ov-prog-hab-bar" style="width: 0%"></div>
 </div>
 </div>
 </div>
@@ -487,39 +470,42 @@
 </section>
 <!-- ==================== VIEW: HABITS ==================== -->
 <section class="view-section hidden space-y-5" id="view-habits">
-<div class="flex items-center justify-between">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 <h1 class="text-2xl font-bold tracking-tight">Habit Tracker</h1>
-<div class="flex items-center gap-1.5 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-xl px-3 py-1.5 text-xs font-medium">
+<div class="flex items-center gap-1.5 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-xl px-3 py-1.5 text-xs font-medium self-start sm:self-auto">
 <span class="material-symbols-outlined text-[18px] text-primary dark:text-inverse-primary">calendar_month</span>
-<span>Current Month</span>
+<span id="habit-header-month-label">Current Month</span>
 </div>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-<button class="text-left p-4 rounded-2xl border border-outline-variant/60 dark:border-outline/30 bg-surface-container-lowest/95 dark:bg-inverse-surface/95 ambient-card hover:border-primary-container/50 transition-all" onclick="toggleHabit('exercise')">
-<div class="flex items-center justify-between mb-2">
-<span class="material-symbols-outlined text-tertiary dark:text-tertiary-fixed">fitness_center</span>
-<span class="material-symbols-outlined" id="hab-ex-status">radio_button_unchecked</span>
+<!-- Add Habit Form -->
+<form class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-4 ambient-card flex flex-col sm:flex-row items-stretch sm:items-center gap-3" onsubmit="addHabit(event)">
+<div class="flex-1">
+<input class="w-full h-10 px-3.5 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-sm focus:outline-none focus:border-primary-container" id="new-habit-name" placeholder="Add a new habit (e.g., Read 20 pages, Drink 3L water)..." required="" type="text"/>
 </div>
-<p class="text-sm font-semibold">Exercise</p>
-<p class="text-xs text-on-surface-variant mt-0.5" id="hab-ex-sub">Tap to complete</p>
+<div class="flex items-center gap-2">
+<select aria-label="Habit Icon" class="h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-xs font-medium focus:outline-none focus:border-primary-container" id="new-habit-icon">
+<option value="fitness_center">Fitness</option>
+<option value="laptop_mac">Work</option>
+<option value="menu_book">Reading</option>
+<option value="water_drop">Hydration</option>
+<option value="self_improvement">Mindfulness</option>
+<option value="code">Coding</option>
+<option value="bedtime">Sleep</option>
+</select>
+<select aria-label="Habit Color" class="h-10 px-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 border border-outline-variant/60 dark:border-outline/30 text-xs font-medium focus:outline-none focus:border-primary-container" id="new-habit-color">
+<option value="tertiary">Green</option>
+<option value="primary">Indigo</option>
+<option value="amber">Amber</option>
+<option value="rose">Rose</option>
+</select>
+<button class="h-10 px-4 rounded-xl bg-primary-container text-on-primary-container text-xs font-medium flex items-center gap-1.5 hover:opacity-95 active:scale-95 transition-all shrink-0" type="submit">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add</span>
 </button>
-<button class="text-left p-4 rounded-2xl border border-outline-variant/60 dark:border-outline/30 bg-surface-container-lowest/95 dark:bg-inverse-surface/95 ambient-card hover:border-primary-container/50 transition-all" onclick="toggleHabit('personal')">
-<div class="flex items-center justify-between mb-2">
-<span class="material-symbols-outlined text-primary dark:text-inverse-primary">laptop_mac</span>
-<span class="material-symbols-outlined" id="hab-pw-status">radio_button_unchecked</span>
 </div>
-<p class="text-sm font-semibold">Personal Work</p>
-<p class="text-xs text-on-surface-variant mt-0.5" id="hab-pw-sub">Tap to complete</p>
-</button>
-<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-4 ambient-card">
-<p class="text-xs text-on-surface-variant dark:text-surface-variant">Exercise Rate</p>
-<p class="text-2xl font-bold text-tertiary dark:text-tertiary-fixed tabular-nums mt-1" id="hab-ex-rate">0%</p>
-</div>
-<div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-4 ambient-card">
-<p class="text-xs text-on-surface-variant dark:text-surface-variant">Personal Work Rate</p>
-<p class="text-2xl font-bold text-primary dark:text-inverse-primary tabular-nums mt-1" id="hab-pw-rate">0%</p>
-</div>
-</div>
+</form>
+<!-- Dynamic Habits Today Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="habits-today-grid"></div>
 <!-- 7-Day Consistency Bar Chart -->
 <div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
 <div class="flex items-center justify-between mb-4">
@@ -528,18 +514,35 @@
 </div>
 <div class="grid grid-cols-7 gap-3 items-end h-28 pt-2" id="habit-7day-chart"></div>
 </div>
+<!-- Proper Monthly Calendar -->
 <div class="bg-surface-container-lowest/95 dark:bg-inverse-surface/95 border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-5 ambient-card">
-<div class="flex items-center justify-between mb-4">
-<h2 class="text-base font-semibold">31-Day Activity Heatmap</h2>
-<div class="flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-surface-variant">
-<span>Less</span>
-<span class="w-3 h-3 rounded-sm bg-surface-container-high dark:bg-on-surface/50"></span>
-<span class="w-3 h-3 rounded-sm bg-tertiary-fixed-dim"></span>
-<span class="w-3 h-3 rounded-sm bg-tertiary-container"></span>
-<span>More</span>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+<div class="flex items-center gap-2">
+<button aria-label="Previous Month" class="w-8 h-8 rounded-lg flex items-center justify-center bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container dark:hover:bg-on-surface/50 transition-colors" onclick="changeHabitMonth(-1)" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<h2 class="text-base font-semibold min-w-[140px] text-center" id="habit-calendar-month-label">May 2025</h2>
+<button aria-label="Next Month" class="w-8 h-8 rounded-lg flex items-center justify-center bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container dark:hover:bg-on-surface/50 transition-colors" onclick="changeHabitMonth(1)" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<div class="flex items-center gap-2 text-xs text-on-surface-variant dark:text-surface-variant">
+<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-surface-container-high dark:bg-on-surface/50"></span>0%</span>
+<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-tertiary-fixed-dim"></span>Partial</span>
+<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-tertiary-container"></span>100%</span>
 </div>
 </div>
-<div class="grid grid-cols-7 sm:grid-cols-10 md:grid-cols-16 gap-2" id="habit-heatmap"></div>
+<!-- Day of Week Headers (Mon-Sun) -->
+<div class="grid grid-cols-7 gap-2 mb-2 text-center">
+<span class="text-[11px] font-semibold text-on-surface-variant dark:text-surface-variant py-1">Mon</span>
+<span class="text-[11px] font-semibold text-on-surface-variant dark:text-surface-variant py-1">Tue</span>
+<span class="text-[11px] font-semibold text-on-surface-variant dark:text-surface-variant py-1">Wed</span>
+<span class="text-[11px] font-semibold text-on-surface-variant dark:text-surface-variant py-1">Thu</span>
+<span class="text-[11px] font-semibold text-on-surface-variant dark:text-surface-variant py-1">Fri</span>
+<span class="text-[11px] font-semibold text-on-surface-variant dark:text-surface-variant py-1">Sat</span>
+<span class="text-[11px] font-semibold text-on-surface-variant dark:text-surface-variant py-1">Sun</span>
+</div>
+<div class="grid grid-cols-7 gap-2" id="habit-calendar-grid"></div>
 </div>
 </section>
 <!-- ==================== VIEW: FINANCE & INVESTMENTS ==================== -->
@@ -631,7 +634,7 @@
 <div class="space-y-1">
 <h2 class="text-sm font-semibold">Habit Consistency</h2>
 <p class="text-2xl font-bold text-tertiary dark:text-tertiary-fixed tabular-nums" id="rep-habit-pct">0%</p>
-<p class="text-xs text-on-surface-variant dark:text-surface-variant">Daily habit completion</p>
+<p class="text-xs text-on-surface-variant dark:text-surface-variant" id="rep-habit-sub">Daily habit completion</p>
 </div>
 <svg class="w-16 h-16 -rotate-90 shrink-0" viewbox="0 0 40 40">
 <circle class="text-surface-container-low dark:text-on-surface/40" cx="20" cy="20" fill="none" r="16" stroke="currentColor" stroke-width="4"></circle>
@@ -720,6 +723,61 @@
 </div>
 </div>
 <!-- ==================== MODALS ==================== -->
+<!-- About LifeOS (README) Modal -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs" id="readme-modal" onclick="if(event.target===this) closeModal('readme-modal')">
+<div class="w-full max-w-lg bg-surface-container-lowest dark:bg-[#1a1c20] border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant/40 dark:border-outline/20">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm">L</div>
+<div>
+<h3 class="text-base font-semibold dark:text-inverse-on-surface">About LifeOS (README)</h3>
+<p class="text-[11px] text-on-surface-variant dark:text-surface-variant">Personal Productivity &amp; Finance Command Center</p>
+</div>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-[#282a2e]" onclick="closeModal('readme-modal')">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="space-y-4 text-xs leading-relaxed text-on-surface-variant dark:text-surface-variant">
+<div>
+<h4 class="text-sm font-semibold text-on-surface dark:text-inverse-on-surface mb-1 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary dark:text-inverse-primary">dashboard</span>
+<span>What is LifeOS?</span>
+</h4>
+<p>LifeOS is a personal productivity &amp; finance command center combining <strong>Tasks</strong>, <strong>Habits</strong>, <strong>Investments</strong>, <strong>Quick Notes</strong>, and <strong>Monthly Reports</strong> in a single self-contained app.</p>
+</div>
+<div>
+<h4 class="text-sm font-semibold text-on-surface dark:text-inverse-on-surface mb-1 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary dark:text-inverse-primary">star</span>
+<span>Key Features</span>
+</h4>
+<ul class="list-disc pl-4 space-y-1">
+<li>Track daily tasks &amp; priorities with completion progress bars.</li>
+<li>Build daily habit streaks with 7-day consistency &amp; monthly calendar heatmaps.</li>
+<li>Log investments by fund &amp; platform with manual edit/delete and automatic <strong>Total Invested</strong> calculation.</li>
+<li>Capture and pin quick notes, and view visual progress charts in Monthly Reports.</li>
+</ul>
+</div>
+<div>
+<h4 class="text-sm font-semibold text-on-surface dark:text-inverse-on-surface mb-1 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-tertiary dark:text-tertiary-fixed">lock</span>
+<span>Privacy &amp; Storage</span>
+</h4>
+<p>All data (profile, password, tasks, habits, finances, notes) is stored locally in your browser's <code class="px-1.5 py-0.5 rounded bg-surface-container-low dark:bg-[#111317] text-primary dark:text-inverse-primary">localStorage</code> with no external server or cloud tracking. Clearing your browser data will erase it, so use <strong>Export JSON</strong> in Settings or Reports for backups.</p>
+</div>
+<div>
+<h4 class="text-sm font-semibold text-on-surface dark:text-inverse-on-surface mb-1 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary dark:text-inverse-primary">rocket_launch</span>
+<span>Quick Start</span>
+</h4>
+<p>Switch to <strong>Create Account</strong> to start with a fresh, empty workspace, or <strong>Sign In</strong> to an existing local account.</p>
+</div>
+</div>
+<div class="pt-3 border-t border-outline-variant/40 dark:border-outline/20 flex justify-end">
+<button class="px-4 h-9 rounded-xl bg-primary-container text-on-primary-container text-xs font-medium hover:opacity-95 transition-all" onclick="closeModal('readme-modal')">Got it</button>
+</div>
+</div>
+</div>
 <!-- Add Task Modal -->
 <div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-xs" id="task-modal">
 <div class="w-full max-w-md bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant/60 dark:border-outline/30 rounded-2xl p-6 shadow-2xl space-y-4">
@@ -859,13 +917,31 @@
     let currentView = 'overview';
     let taskFilter = 'All';
 
+    // Calendar view state for Habit Tracker
+    const nowInit = new Date();
+    let habitCalYear = nowInit.getFullYear();
+    let habitCalMonth = nowInit.getMonth();
+
+    const DEFAULT_HABITS_LIST = [
+      { id: 'exercise', name: 'Exercise', icon: 'fitness_center', color: 'tertiary' },
+      { id: 'personal', name: 'Personal Work', icon: 'laptop_mac', color: 'primary' }
+    ];
+
     // Workspace state (loaded per user)
     let workspace = {
       tasks: [],
       notes: [],
-      habits: { exercise: false, personal: false },
+      habitsList: JSON.parse(JSON.stringify(DEFAULT_HABITS_LIST)),
+      habitLogs: {},
       transactions: []
     };
+
+    function getDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function getUsers() {
       try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; }
@@ -886,11 +962,35 @@
         if (raw) {
           workspace = JSON.parse(raw);
           if (!workspace.transactions) workspace.transactions = [];
+          if (!workspace.habitsList) {
+            workspace.habitsList = JSON.parse(JSON.stringify(DEFAULT_HABITS_LIST));
+          }
+          if (!workspace.habitLogs) {
+            workspace.habitLogs = {};
+            if (workspace.habits) {
+              workspace.habitLogs[getDateKey()] = {
+                exercise: !!workspace.habits.exercise,
+                personal: !!workspace.habits.personal
+              };
+            }
+          }
         } else {
-          workspace = { tasks: [], notes: [], habits: { exercise: false, personal: false }, transactions: [] };
+          workspace = {
+            tasks: [],
+            notes: [],
+            habitsList: JSON.parse(JSON.stringify(DEFAULT_HABITS_LIST)),
+            habitLogs: {},
+            transactions: []
+          };
         }
       } catch {
-        workspace = { tasks: [], notes: [], habits: { exercise: false, personal: false }, transactions: [] };
+        workspace = {
+          tasks: [],
+          notes: [],
+          habitsList: JSON.parse(JSON.stringify(DEFAULT_HABITS_LIST)),
+          habitLogs: {},
+          transactions: []
+        };
       }
     }
 
@@ -904,11 +1004,15 @@
       document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Sign In';
       document.getElementById('tab-signin').className = isSignup
         ? 'py-2 rounded-lg text-sm font-medium text-on-surface-variant dark:text-surface-variant transition-all'
-        : 'py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-inverse-surface shadow-sm transition-all';
+        : 'py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-[#282a2e] dark:text-inverse-on-surface shadow-sm transition-all';
       document.getElementById('tab-signup').className = isSignup
-        ? 'py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-inverse-surface shadow-sm transition-all'
+        ? 'py-2 rounded-lg text-sm font-medium bg-surface-container-lowest dark:bg-[#282a2e] dark:text-inverse-on-surface shadow-sm transition-all'
         : 'py-2 rounded-lg text-sm font-medium text-on-surface-variant dark:text-surface-variant transition-all';
       document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function openReadmeModal() {
+      document.getElementById('readme-modal').classList.remove('hidden');
     }
 
     function handleAuthSubmit(e) {
@@ -927,7 +1031,13 @@
         }
         users[email] = { name: name || email.split('@')[0], email, password };
         saveUsers(users);
-        workspace = { tasks: [], notes: [], habits: { exercise: false, personal: false }, transactions: [] };
+        workspace = {
+          tasks: [],
+          notes: [],
+          habitsList: JSON.parse(JSON.stringify(DEFAULT_HABITS_LIST)),
+          habitLogs: {},
+          transactions: []
+        };
         localStorage.setItem(getWorkspaceKey(email), JSON.stringify(workspace));
         loginUser(users[email]);
         showToast('Account created! Welcome to your fresh LifeOS workspace.');
@@ -1020,7 +1130,13 @@
         errEl.classList.remove('hidden');
         return;
       }
-      workspace = { tasks: [], notes: [], habits: { exercise: false, personal: false }, transactions: [] };
+      workspace = {
+        tasks: [],
+        notes: [],
+        habitsList: JSON.parse(JSON.stringify(DEFAULT_HABITS_LIST)),
+        habitLogs: {},
+        transactions: []
+      };
       saveWorkspace();
       closeModal('reset-modal');
       renderAll();
@@ -1195,65 +1311,164 @@
       `).join('') : '<p class="p-4 text-xs text-on-surface-variant">No completed tasks</p>';
     }
 
-    // ==================== HABITS ====================
-    function toggleHabit(key) {
-      workspace.habits[key] = !workspace.habits[key];
+    // ==================== HABITS (DYNAMIC + PROPER CALENDAR) ====================
+    const HABIT_COLOR_MAP = {
+      tertiary: 'text-tertiary dark:text-tertiary-fixed',
+      primary: 'text-primary dark:text-inverse-primary',
+      amber: 'text-amber-500 dark:text-amber-400',
+      rose: 'text-rose-500 dark:text-rose-400'
+    };
+
+    function addHabit(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-habit-name');
+      const iconInput = document.getElementById('new-habit-icon');
+      const colorInput = document.getElementById('new-habit-color');
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const newHabit = {
+        id: 'hab_' + Date.now(),
+        name,
+        icon: iconInput.value || 'check_circle',
+        color: colorInput.value || 'tertiary'
+      };
+      workspace.habitsList.push(newHabit);
+      saveWorkspace();
+      nameInput.value = '';
+      renderHabits();
+      updateOverview();
+      showToast(`Habit "${name}" added`);
+    }
+
+    function deleteHabit(habitId) {
+      const habit = workspace.habitsList.find(h => h.id === habitId);
+      workspace.habitsList = workspace.habitsList.filter(h => h.id !== habitId);
       saveWorkspace();
       renderHabits();
       updateOverview();
-      showToast((key === 'exercise' ? 'Exercise' : 'Personal Work') + (workspace.habits[key] ? ' completed' : ' marked pending'));
+      if (habit) showToast(`Habit "${habit.name}" deleted`);
     }
+
+    function toggleHabit(habitId, dateKey = getDateKey()) {
+      if (!workspace.habitLogs[dateKey]) workspace.habitLogs[dateKey] = {};
+      workspace.habitLogs[dateKey][habitId] = !workspace.habitLogs[dateKey][habitId];
+      saveWorkspace();
+      renderHabits();
+      updateOverview();
+      const habit = workspace.habitsList.find(h => h.id === habitId);
+      if (habit) {
+        showToast(habit.name + (workspace.habitLogs[dateKey][habitId] ? ' completed' : ' marked pending'));
+      }
+    }
+
+    function changeHabitMonth(delta) {
+      habitCalMonth += delta;
+      if (habitCalMonth < 0) {
+        habitCalMonth = 11;
+        habitCalYear -= 1;
+      } else if (habitCalMonth > 11) {
+        habitCalMonth = 0;
+        habitCalYear += 1;
+      }
+      renderHabits();
+    }
+
     function renderHabits() {
-      const ex = workspace.habits.exercise;
-      const pw = workspace.habits.personal;
+      const todayKey = getDateKey();
+      const todayLogs = workspace.habitLogs[todayKey] || {};
+      const habits = workspace.habitsList || [];
 
-      const setHabitBtn = (iconId, badgeId, done) => {
-        const icon = document.getElementById(iconId);
-        const badge = document.getElementById(badgeId);
-        icon.textContent = done ? 'check_circle' : 'radio_button_unchecked';
-        icon.className = done ? 'material-symbols-outlined text-[20px] text-tertiary dark:text-tertiary-fixed' : 'material-symbols-outlined text-[20px] text-on-surface-variant';
-        icon.style.fontVariationSettings = done ? "'FILL' 1" : "'FILL' 0";
-        badge.textContent = done ? 'Completed' : 'Pending';
-        badge.className = done
-          ? 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-tertiary-fixed/50 dark:bg-tertiary/30 text-tertiary dark:text-tertiary-fixed'
-          : 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-container-high dark:bg-on-surface/50 text-on-surface-variant';
-      };
-
-      setHabitBtn('ov-hab-ex-icon', 'ov-hab-ex-badge', ex);
-      setHabitBtn('ov-hab-pw-icon', 'ov-hab-pw-badge', pw);
-
-      document.getElementById('hab-ex-status').textContent = ex ? 'check_circle' : 'radio_button_unchecked';
-      document.getElementById('hab-ex-status').className = ex ? 'material-symbols-outlined text-tertiary dark:text-tertiary-fixed' : 'material-symbols-outlined text-on-surface-variant';
-      document.getElementById('hab-ex-sub').textContent = ex ? 'Completed today' : 'Tap to complete';
-      document.getElementById('hab-ex-rate').textContent = ex ? '100%' : '0%';
-
-      document.getElementById('hab-pw-status').textContent = pw ? 'check_circle' : 'radio_button_unchecked';
-      document.getElementById('hab-pw-status').className = pw ? 'material-symbols-outlined text-tertiary dark:text-tertiary-fixed' : 'material-symbols-outlined text-on-surface-variant';
-      document.getElementById('hab-pw-sub').textContent = pw ? 'Completed today' : 'Tap to complete';
-      document.getElementById('hab-pw-rate').textContent = pw ? '100%' : '0%';
-
-      // 7-Day Consistency Bar Chart
-      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      const todayIdx = 6;
-      const todayScore = ((ex ? 50 : 0) + (pw ? 50 : 0));
-      document.getElementById('habit-7day-chart').innerHTML = days.map((d, idx) => {
-        const val = idx === todayIdx ? todayScore : 0;
-        return `
-          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
-            <div class="w-full max-w-[32px] bg-surface-container-low dark:bg-on-surface/40 rounded-lg h-full flex items-end overflow-hidden">
-              <div class="w-full bg-tertiary-container rounded-lg transition-all duration-300" style="height: ${val}%"></div>
+      // Render Today's Habits Grid
+      const gridEl = document.getElementById('habits-today-grid');
+      if (!habits.length) {
+        gridEl.innerHTML = '<div class="col-span-full p-6 text-center rounded-2xl border border-outline-variant/60 dark:border-outline/30 bg-surface-container-lowest/95 dark:bg-inverse-surface/95 text-xs text-on-surface-variant">No habits yet. Add one above to start tracking!</div>';
+      } else {
+        gridEl.innerHTML = habits.map(h => {
+          const done = !!todayLogs[h.id];
+          const colorCls = HABIT_COLOR_MAP[h.color] || HABIT_COLOR_MAP.tertiary;
+          return `
+            <div onclick="toggleHabit('${h.id}')" class="cursor-pointer text-left p-4 rounded-2xl border ${done ? 'border-tertiary-container/60' : 'border-outline-variant/60 dark:border-outline/30'} bg-surface-container-lowest/95 dark:bg-inverse-surface/95 ambient-card hover:border-primary-container/50 transition-all flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="material-symbols-outlined ${colorCls}">${h.icon}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined ${done ? 'text-tertiary dark:text-tertiary-fixed' : 'text-on-surface-variant'}" ${done ? 'style="font-variation-settings: \'FILL\' 1;"' : ''}>${done ? 'check_circle' : 'radio_button_unchecked'}</span>
+                  <button type="button" onclick="event.stopPropagation(); deleteHabit('${h.id}')" class="p-1 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/30 dark:hover:bg-error/20 transition-colors" title="Delete habit">
+                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <p class="text-sm font-semibold truncate">${h.name}</p>
+                <p class="text-xs text-on-surface-variant mt-0.5">${done ? 'Completed today' : 'Tap to complete'}</p>
+              </div>
             </div>
-            <span class="text-[11px] font-medium text-on-surface-variant dark:text-surface-variant">${d}</span>
+          `;
+        }).join('');
+      }
+
+      // 7-Day Consistency Bar Chart (Last 7 days ending today)
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const chartDays = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = getDateKey(d);
+        const logs = workspace.habitLogs[key] || {};
+        const completedCount = habits.filter(h => logs[h.id]).length;
+        const pct = habits.length ? Math.round((completedCount / habits.length) * 100) : 0;
+        chartDays.push({ label: dayNames[d.getDay()], pct, isToday: i === 0 });
+      }
+      document.getElementById('habit-7day-chart').innerHTML = chartDays.map(d => `
+        <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+          <div class="w-full max-w-[32px] bg-surface-container-low dark:bg-on-surface/40 rounded-lg h-full flex items-end overflow-hidden" title="${d.pct}%">
+            <div class="w-full bg-tertiary-container rounded-lg transition-all duration-300" style="height: ${d.pct}%"></div>
+          </div>
+          <span class="text-[11px] font-medium ${d.isToday ? 'text-primary dark:text-inverse-primary font-bold' : 'text-on-surface-variant dark:text-surface-variant'}">${d.label}</span>
+        </div>
+      `).join('');
+
+      // Proper Monthly Calendar
+      const monthDate = new Date(habitCalYear, habitCalMonth, 1);
+      const monthLabel = monthDate.toLocaleDateString([], { month: 'long', year: 'numeric' });
+      document.getElementById('habit-calendar-month-label').textContent = monthLabel;
+      document.getElementById('habit-header-month-label').textContent = monthLabel;
+
+      const daysInMonth = new Date(habitCalYear, habitCalMonth + 1, 0).getDate();
+      // Convert JS getDay() (0=Sun..6=Sat) to Mon=0..Sun=6
+      const firstDayOffset = (monthDate.getDay() + 6) % 7;
+
+      let calHTML = '';
+      for (let i = 0; i < firstDayOffset; i++) {
+        calHTML += '<div class="aspect-square rounded-xl bg-transparent"></div>';
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cellDate = new Date(habitCalYear, habitCalMonth, day);
+        const cellKey = getDateKey(cellDate);
+        const isToday = cellKey === todayKey;
+        const logs = workspace.habitLogs[cellKey] || {};
+        const completedCount = habits.filter(h => logs[h.id]).length;
+        const totalHabits = habits.length;
+
+        let bgCls = 'bg-surface-container-low dark:bg-on-surface/30 text-on-surface-variant';
+        if (totalHabits > 0 && completedCount === totalHabits) {
+          bgCls = 'bg-tertiary-container text-on-tertiary';
+        } else if (completedCount > 0) {
+          bgCls = 'bg-tertiary-fixed-dim/80 dark:bg-tertiary/50 text-on-tertiary-fixed dark:text-inverse-on-surface';
+        }
+
+        const todayRing = isToday ? 'ring-2 ring-primary-container ring-offset-2 ring-offset-surface-container-lowest dark:ring-offset-inverse-surface font-bold' : '';
+        const indicator = totalHabits > 0 ? `<span class="text-[9px] opacity-85 tabular-nums">${completedCount}/${totalHabits}</span>` : '';
+
+        calHTML += `
+          <div class="aspect-square rounded-xl ${bgCls} ${todayRing} flex flex-col items-center justify-center p-1 transition-all" title="${cellKey}: ${completedCount}/${totalHabits} habits">
+            <span class="text-xs leading-none">${day}</span>
+            ${indicator}
           </div>
         `;
-      }).join('');
-
-      const cells = Array.from({ length: 31 }, (_, i) => {
-        const active = (i === 30) && (ex || pw);
-        const cls = active ? 'bg-tertiary-container text-on-tertiary' : 'bg-surface-container-high dark:bg-on-surface/50 text-on-surface-variant';
-        return `<div class="aspect-square rounded-md ${cls} flex items-center justify-center text-[11px] font-medium">${i + 1}</div>`;
-      }).join('');
-      document.getElementById('habit-heatmap').innerHTML = cells;
+      }
+      document.getElementById('habit-calendar-grid').innerHTML = calHTML;
     }
 
     // ==================== FINANCE & INVESTMENTS (SIMPLIFIED + EDITABLE) ====================
@@ -1458,16 +1673,31 @@
       document.getElementById('ov-prog-task').textContent = pct + '%';
       document.getElementById('ov-prog-task-bar').style.width = pct + '%';
 
-      const exPct = workspace.habits.exercise ? 100 : 0;
-      const pwPct = workspace.habits.personal ? 100 : 0;
-      const habAvg = Math.round((exPct + pwPct) / 2);
+      // Dynamic Habits Today
+      const todayKey = getDateKey();
+      const todayLogs = workspace.habitLogs[todayKey] || {};
+      const habits = workspace.habitsList || [];
+      const habDone = habits.filter(h => todayLogs[h.id]).length;
+      const habAvg = habits.length ? Math.round((habDone / habits.length) * 100) : 0;
+
       document.getElementById('ov-hab-ring-pct').textContent = habAvg + '%';
       document.getElementById('ov-hab-ring').style.strokeDashoffset = 94.2 - (94.2 * habAvg) / 100;
 
-      document.getElementById('ov-prog-ex').textContent = exPct + '%';
-      document.getElementById('ov-prog-ex-bar').style.width = exPct + '%';
-      document.getElementById('ov-prog-pw').textContent = pwPct + '%';
-      document.getElementById('ov-prog-pw-bar').style.width = pwPct + '%';
+      document.getElementById('ov-prog-hab').textContent = habAvg + '%';
+      document.getElementById('ov-prog-hab-bar').style.width = habAvg + '%';
+
+      document.getElementById('ov-habits-list').innerHTML = habits.length ? habits.map(h => {
+        const isDone = !!todayLogs[h.id];
+        return `
+          <button onclick="toggleHabit('${h.id}')" class="w-full flex items-center justify-between p-3 rounded-xl bg-surface-container-low dark:bg-on-surface/30 hover:bg-surface-container dark:hover:bg-on-surface/40 transition-all">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-[20px] ${isDone ? 'text-tertiary dark:text-tertiary-fixed' : 'text-on-surface-variant'}" ${isDone ? 'style="font-variation-settings: \'FILL\' 1;"' : ''}>${isDone ? 'check_circle' : 'radio_button_unchecked'}</span>
+              <span class="text-sm font-medium truncate">${h.name}</span>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full shrink-0 ${isDone ? 'bg-tertiary-fixed/50 dark:bg-tertiary/30 text-tertiary dark:text-tertiary-fixed' : 'bg-surface-container-high dark:bg-on-surface/50 text-on-surface-variant'}">${isDone ? 'Completed' : 'Pending'}</span>
+          </button>
+        `;
+      }).join('') : '<p class="text-xs text-on-surface-variant py-2">No habits added yet.</p>';
 
       const { totalInvested, totalEntries, byPlatform } = calcFinanceTotals();
       document.getElementById('ov-fin-invested').textContent = formatINR(totalInvested);
@@ -1498,6 +1728,7 @@
       document.getElementById('rep-task-ring').style.strokeDashoffset = 100.5 - (100.5 * pct) / 100;
 
       document.getElementById('rep-habit-pct').textContent = habAvg + '%';
+      document.getElementById('rep-habit-sub').textContent = `${habDone} of ${habits.length} habits completed today`;
       document.getElementById('rep-habit-ring').style.strokeDashoffset = 100.5 - (100.5 * habAvg) / 100;
 
       document.getElementById('rep-fin-val').textContent = formatINR(totalInvested);
